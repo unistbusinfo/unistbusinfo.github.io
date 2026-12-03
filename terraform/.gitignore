@@ -1,0 +1,10 @@
+# Terraform 상태 파일 — 커밋 금지 (시크릿 평문 포함 가능)
+.terraform/
+.terraform.lock.hcl
+*.tfstate
+*.tfstate.*
+*.tfvars
+!terraform.tfvars.example
+override.tf
+override.tf.json
+crash.log

@@ -1,0 +1,2 @@
+# 변수 값 예시 — 실제 값은 커밋하지 말고 terraform.tfvars(로컬) 또는 -var 플래그로 전달
+holiday_api_key = "여기에_공공데이터포털_서비스키_붙여넣기"

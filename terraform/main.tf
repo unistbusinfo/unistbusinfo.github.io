@@ -1,0 +1,37 @@
+# GitHub Actions 시크릿 관리 — Terraform
+#
+# 공공데이터포털 한국천문연구원 특일정보 API 키를 main 리포의
+# HOLIDAY_API_KEY 시크릿으로 등록한다 (crawl-static 워크플로우가 연간 공휴일 자동 갱신에 사용).
+#
+# 사용법 (terraform/README.md 참조):
+#   export GITHUB_TOKEN=ghp_xxx   # org admin 권한의 클래식/파인그레인 토큰
+#   terraform init
+#   terraform plan -var "holiday_api_key=발급받은키"
+#   terraform apply -var "holiday_api_key=발급받은키"
+
+terraform {
+  required_version = ">= 1.6"
+
+  required_providers {
+    github = {
+      source  = "integrations/github"
+      version = "~> 6.0"
+    }
+  }
+}
+
+provider "github" {
+  owner = "unistbusinfo"
+}
+
+variable "holiday_api_key" {
+  description = "공공데이터포털 한국천문연구원 특일정보 API 서비스 키 (data.go.kr)"
+  type        = string
+  sensitive   = true
+}
+
+resource "github_actions_secret" "holiday_api_key" {
+  repository      = "unistbusinfo.github.io"
+  secret_name     = "HOLIDAY_API_KEY"
+  plaintext_value = var.holiday_api_key
+}
