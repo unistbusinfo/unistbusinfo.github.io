@@ -1,0 +1,41 @@
+# 정적 데이터 크롤 — 주 1회 + 수동 (REQ-DATA-1). 변경 감지 시에만 커밋한다.
+name: crawl-static
+on:
+  schedule:
+    # 매주 월요일 04:23 UTC = 13:23 KST — 정각 피크 회피
+    - cron: "23 4 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: crawl-static
+  cancel-in-progress: true
+
+jobs:
+  crawl:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: ITS 크롤 + 스키마 검증
+        env:
+          HOLIDAY_API_KEY: ${{ secrets.HOLIDAY_API_KEY }}
+        run: pnpm crawl:static
+      - name: 변경 감지 시 커밋
+        run: |
+          git config user.name "unistbusinfo-bot"
+          git config user.email "actions@users.noreply.github.com"
+          if git diff --quiet -- public/data; then
+            echo "변경 없음 — 커밋 생략"
+          else
+            git add public/data
+            git commit -m "data: ITS 시간표·노선 데이터 갱신 ($(date -u +%F))"
+            git push
+          fi

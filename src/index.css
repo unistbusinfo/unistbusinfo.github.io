@@ -1,0 +1,231 @@
+@import "tailwindcss";
+
+/* ── 웹폰트 (self-host, CDN 의존 없음 — 구 bus.hexa.pro 자산 계승) ─────────────
+   일반 UI/표 = Pretendard, 전광판(.flap-board) = 서울남산체 */
+@font-face {
+  font-family: "Pretendard";
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  src: url("/fonts/Pretendard-Regular.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Pretendard";
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+  src: url("/fonts/Pretendard-SemiBold.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Pretendard";
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+  src: url("/fonts/Pretendard-Bold.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Seoul Namsan";
+  font-weight: 300;
+  font-style: normal;
+  font-display: swap;
+  src: url("/fonts/SeoulNamsan-Light.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Seoul Namsan";
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+  src: url("/fonts/SeoulNamsan-Medium.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Seoul Namsan";
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+  src: url("/fonts/SeoulNamsan-Bold.woff2") format("woff2");
+}
+
+/* ── tweakcn "Starry Night" 팔레트 (design.md §3.3 부록) ───────────────────── */
+:root {
+  --background: #f5f7fa;
+  --foreground: #1a2238;
+  --card: #e3eaf2;
+  --card-foreground: #1a2238;
+  --popover: #fffbe6;
+  --popover-foreground: #1a2238;
+  --primary: #3a5ba0;
+  --primary-foreground: #fffbe6;
+  --secondary: #f7c873;
+  --secondary-foreground: #1a2238;
+  --muted: #e5e5df;
+  --muted-foreground: #3a5ba0;
+  --accent: #6ea3c1;
+  --accent-foreground: #fffbe6;
+  --destructive: #b3405f;
+  --destructive-foreground: #fffbe6;
+  --border: #b0b8c1;
+  --input: #6ea3c1;
+  --ring: #f7c873;
+  --radius: 0.5rem;
+}
+
+/* 다크: 네이비 배경 + 골드 강조 — 전광판 감성 (기본 테마) */
+.dark {
+  --background: #181a24;
+  --foreground: #e6eaf3;
+  --card: #23243a;
+  --card-foreground: #e6eaf3;
+  --popover: #23243a;
+  --popover-foreground: #ffe066;
+  --primary: #3a5ba0;
+  --primary-foreground: #ffe066;
+  --secondary: #ffe066;
+  --secondary-foreground: #23243a;
+  --muted: #1d1e2f;
+  --muted-foreground: #7a88a1;
+  --accent: #bccdf0;
+  --accent-foreground: #181a24;
+  --destructive: #a04a6c;
+  --destructive-foreground: #ffe066;
+  --border: #2d2e3e;
+  --input: #3a5ba0;
+  --ring: #ffe066;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --radius: var(--radius);
+  --font-sans: "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo",
+    "Malgun Gothic", "맑은 고딕", "Noto Sans KR", "Segoe UI", Roboto, sans-serif;
+  --font-board: "Seoul Namsan", "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic",
+    "맑은 고딕", sans-serif;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-sans);
+  background: var(--background);
+  color: var(--foreground);
+}
+
+/* ── Split-flap 전광판 (REQ-BOARD-3) — 서울남산체, 다크 유지 ────────────────── */
+.flap-text {
+  display: inline-flex;
+  gap: 2px;
+  font-family: var(--font-board);
+}
+
+.flap-cell {
+  position: relative;
+  display: inline-block;
+  width: 1.15em;
+  height: 1.6em;
+  overflow: hidden;
+  background: #181a24;
+  color: #ffe066;
+  border-radius: 2px;
+  font-size: inherit;
+  line-height: 1.6em;
+  text-align: center;
+}
+
+.flap-half {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 50%;
+  overflow: hidden;
+}
+
+.flap-top {
+  top: 0;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.55);
+}
+
+.flap-bottom {
+  bottom: 0;
+}
+
+/* 플립 애니메이션: 아래쪽 절반이 위로 접혔다 펴지는 느낌 */
+.flap-flipping .flap-cell {
+  animation: flap-drop 0.26s ease-in-out;
+  transform-origin: 50% 100%;
+}
+
+@keyframes flap-drop {
+  0% {
+    transform: rotateX(70deg);
+    opacity: 0.55;
+  }
+  100% {
+    transform: rotateX(0deg);
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .flap-flipping .flap-cell {
+    animation: none;
+  }
+}
+
+.flap-row {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.45rem 0.6rem;
+}
+
+.flap-row .flap-cell {
+  font-size: 1.35rem;
+  font-weight: 700;
+}
+
+.flap-dest {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.flap-dest .flap-cell {
+  font-size: 1.05rem;
+}
+
+.flap-detail {
+  font-size: 0.75rem;
+  color: #9aa2b8;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* 노선별 표시 색 — 구 앱 계승 (스크린샷 기반) */
+.route-513 { color: #d32f2f; }
+.route-713 { color: #2e7d32; }
+.route-743 { color: #1565c0; }
+.route-753 { color: #7b1fa2; }
+.route-1115 { color: #ef6c00; }
+.dark .route-513 { color: #ef9a9a; }
+.dark .route-713 { color: #a5d6a7; }
+.dark .route-743 { color: #90caf9; }
+.dark .route-753 { color: #ce93d8; }
+.dark .route-1115 { color: #ffcc80; }
