@@ -1,0 +1,34 @@
+# 일회성 진단 — 러너에서 ITS 도달성 확인 후 제거
+name: probe-its
+on:
+  workflow_dispatch:
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - name: curl probe
+        run: |
+          echo "=== curl getList.json ==="
+          curl -sv -X POST "https://www.its.ulsan.kr/mpng/getList.json" \
+            -H "Content-Type: text/plain" -H "User-Agent: unistbusinfo-bot/1.0" \
+            -d '{"postData":{"serviceName":"routeStationService","methodName":"getRouteStationList","paging":false},"record":{"bnodeId":40233},"sorting":[]}' \
+            --max-time 30 2>&1 | tail -25
+      - name: node fetch probe
+        run: |
+          node -e "
+          const body = JSON.stringify({ postData: { serviceName: 'routeStationService', methodName: 'getRouteStationList', paging: false }, record: { bnodeId: 40233 }, sorting: [] });
+          fetch('https://www.its.ulsan.kr/mpng/getList.json', { method: 'POST', headers: { 'Content-Type': 'text/plain', 'User-Agent': 'unistbusinfo-bot/1.0' }, body, signal: AbortSignal.timeout(30000) })
+            .then(r => r.json())
+            .then(d => console.log('node fetch ->', d.resultCode, d.totalCnt))
+            .catch(e => console.log('node fetch ERR ->', String(e), e.cause ? String(e.cause) : ''));
+          "
+          sleep 2
+          node -e "
+          const body = JSON.stringify({ postData: { serviceName: 'routeStationService', methodName: 'getRouteStationList', paging: false }, record: { bnodeId: 40233 }, sorting: [] });
+          fetch('https://www.its.ulsan.kr/mpng/getList.json', { method: 'POST', headers: { 'Content-Type': 'text/plain', 'User-Agent': 'unistbusinfo-bot/1.0' }, body, signal: AbortSignal.timeout(30000) })
+            .then(r => r.json())
+            .then(d => console.log('node fetch2 ->', d.resultCode, d.totalCnt))
+            .catch(e => console.log('node fetch2 ERR ->', String(e), e.cause ? String(e.cause) : ''));
+          "
+      - name: DNS probe
+        run: getent hosts www.its.ulsan.kr || echo "DNS fail"
