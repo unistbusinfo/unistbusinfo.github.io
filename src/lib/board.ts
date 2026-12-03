@@ -59,7 +59,8 @@ type BuildInput = {
 
 /**
  * 출발 게시판 행 구성 (REQ-BOARD-1·2).
- * - live가 fresh하면 라이브 데이터만 사용 (기점 40233 → 기점 4노선, 본관 40234 → 513 양방면)
+ * - live가 fresh하면 노선별로 operating 라이브 행을 우선하고, 관측 부재(운행종료·미관측)
+ *   노선은 시간표 폴백으로 채운다 (하이브리드)
  * - stale/부재면 시간표 기반 폴백 (513은 기점 출발 + 소요 추정 → UNIST 도착 예상)
  * - 표시 시각이 now - 2분보다 과거인 행은 제거한다
  * - 표시 시각 오름차순 정렬
@@ -68,52 +69,61 @@ export function buildBoardRows(input: BuildInput): BoardRow[] {
   const rows: BoardRow[] = [];
   const cutoff = input.nowMinutes - JUST_LEFT_GRACE_MIN;
 
-  if (input.liveFresh && input.live) {
-    // ── 라이브 모드 ──────────────────────────────────────────────
-    const byStop = input.live.arrivals;
-    for (const route of input.routes) {
+  for (const route of input.routes) {
+    let liveRowOrNull: BoardRow | null = null;
+    if (input.liveFresh && input.live) {
+      // 기점 40233 → 기점 4노선, 본관 40234 → 513 양방면
       const stopId = route.kind === "origin" ? "40233" : "40234";
-      const arrivals = byStop[stopId] ?? [];
+      const arrivals = input.live.arrivals[stopId] ?? [];
       const arr = arrivals.find((a) => a.routeId === route.routeId && a.state !== "end-of-service");
-      if (!arr) continue; // 해당 노선 라이브 부재 → 라이브 모드에서는 생략
-      const row = liveRow(route, arr, input.travel, input.nowMinutes);
-      if (row) rows.push(row);
+      liveRowOrNull = arr ? liveRow(route, arr, input.travel, input.nowMinutes) : null;
     }
-  } else {
-    // ── 시간표 폴백 모드 ─────────────────────────────────────────
-    for (const route of input.routes) {
-      const tt = input.timetables[route.brtNo];
-      if (!tt) continue;
-      const dayTable = tt.days[input.dayType] ?? [];
-      const dirTable = dayTable.find((d) => d.dir === route.dirKey);
-      if (!dirTable) continue;
-      for (const time of dirTable.times) {
-        const depMin = parseHm(time);
-        if (depMin === null || depMin < cutoff) continue;
-        const travelMin =
-          route.kind === "through" ? (input.travel?.estimates[route.routeId]?.minutes ?? 0) : 0;
-        const unistMin = depMin + travelMin;
-        rows.push({
-          key: `tt-${route.routeId}-${time}`,
-          routeId: route.routeId,
-          brtNo: route.brtNo,
-          dirKey: route.dirKey,
-          boardKo: route.boardKo,
-          boardEn: route.boardEn,
-          // 513(경유): 학생이 관심 있는 UNIST 도착 예상을 표시 / 기점 노선: UNIST 출발 시각
-          timeText: formatHm(route.kind === "through" ? unistMin : depMin),
-          deltaMin: (route.kind === "through" ? unistMin : depMin) - input.nowMinutes,
-          status: "estimate",
-          positionKo: route.originKo,
-          source: "timetable",
-          viaKo: route.viaKo,
-          viaEn: route.viaEn,
-        });
-      }
+    if (liveRowOrNull) {
+      rows.push(liveRowOrNull);
+    } else {
+      rows.push(...timetableRowsFor(route, input, cutoff));
     }
   }
 
   rows.sort((a, b) => a.deltaMin - b.deltaMin);
+  return rows;
+}
+
+/** 한 노선의 시간표 기반 남은 출발 행들 (513은 UNIST 도착 예상 시각으로 변환) */
+function timetableRowsFor(
+  route: RouteInfo,
+  input: BuildInput,
+  cutoff: number,
+): BoardRow[] {
+  const tt = input.timetables[route.brtNo];
+  if (!tt) return [];
+  const dayTable = tt.days[input.dayType] ?? [];
+  const dirTable = dayTable.find((d) => d.dir === route.dirKey);
+  if (!dirTable) return [];
+  const rows: BoardRow[] = [];
+  for (const time of dirTable.times) {
+    const depMin = parseHm(time);
+    if (depMin === null || depMin < cutoff) continue;
+    const travelMin =
+      route.kind === "through" ? (input.travel?.estimates[route.routeId]?.minutes ?? 0) : 0;
+    const unistMin = depMin + travelMin;
+    rows.push({
+      key: `tt-${route.routeId}-${time}`,
+      routeId: route.routeId,
+      brtNo: route.brtNo,
+      dirKey: route.dirKey,
+      boardKo: route.boardKo,
+      boardEn: route.boardEn,
+      // 513(경유): 학생이 관심 있는 UNIST 도착 예상을 표시 / 기점 노선: UNIST 출발 시각
+      timeText: formatHm(route.kind === "through" ? unistMin : depMin),
+      deltaMin: (route.kind === "through" ? unistMin : depMin) - input.nowMinutes,
+      status: "estimate",
+      positionKo: route.originKo,
+      source: "timetable",
+      viaKo: route.viaKo,
+      viaEn: route.viaEn,
+    });
+  }
   return rows;
 }
 

@@ -98,17 +98,25 @@ describe("buildBoardRows — 라이브 모드", () => {
   };
   const base = { routes: ROUTES, timetables: TIMETABLES, travel: TRAVEL, live: LIVE, liveFresh: true, dayType: "weekday" as const, nowMinutes: NOW_MIN };
 
-  it("라이브 우선 — 시간표 행은 버려진다", () => {
+  it("라이브 관측 노선은 live 행 — 시간표 행은 생략된다", () => {
     const rows = buildBoardRows(base);
-    expect(rows.every((r) => r.source === "live")).toBe(true);
+    const r713 = rows.find((r) => r.brtNo === "713");
+    expect(r713?.source).toBe("live");
+    expect(rows.filter((r) => r.brtNo === "713").every((r) => r.source === "live")).toBe(true);
   });
 
-  it("기점대기(bopStat)는 HHMM 출발예정으로 표시하고 운행종료는 제외한다", () => {
+  it("기점대기(bopStat)는 HHMM 출발예정으로 표시한다", () => {
     const rows = buildBoardRows(base);
     const r713 = rows.find((r) => r.brtNo === "713")!;
     expect(r713.timeText).toBe("07:40");
     expect(r713.status).toBe("origin-wait");
-    expect(rows.find((r) => r.brtNo === "753")).toBeUndefined();
+  });
+
+  it("운행종료(753)는 시간표 폴백으로 채워진다 (하이브리드)", () => {
+    const rows = buildBoardRows(base);
+    const r753 = rows.filter((r) => r.brtNo === "753");
+    expect(r753.length).toBeGreaterThan(0);
+    expect(r753.every((r) => r.source === "timetable")).toBe(true);
   });
 
   it("513 접근중은 남은 초를 분으로 표시한다", () => {
@@ -119,7 +127,7 @@ describe("buildBoardRows — 라이브 모드", () => {
     expect(r513.timeText).toBe("07:42");
   });
 
-  it("stale하면 시간표 모드로 돌아간다", () => {
+  it("stale하면 전 노선이 시간표 모드로 돌아간다", () => {
     const rows = buildBoardRows({ ...base, liveFresh: false });
     expect(rows.every((r) => r.source === "timetable")).toBe(true);
   });

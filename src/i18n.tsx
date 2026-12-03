@@ -36,7 +36,7 @@ const STRINGS = {
     "board.status.estimate": "정적 예상",
     "board.status.scheduled": "시간표",
     "board.est": "도착 예상",
-    "board.min.left": "N분 남음",
+    "board.min.left": "{n}분 남음",
     "board.minutes.ago": "{n}분 전",
     "board.minutes.later": "{n}분 후",
     "common.live": "실시간",
