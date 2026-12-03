@@ -32,7 +32,7 @@ export async function loadTimetables(brtNos: string[]): Promise<Record<string, T
  * (본문 fetchedAt 기준으로 신선도를 판정하므로 헤더는 무시한다 — design.md §3.1).
  */
 const LIVE_RAW_URL =
-  "https://raw.githubusercontent.com/unistbusinfo/unist-bus-513-crawler/live/live.json";
+  "https://raw.githubusercontent.com/unistbusinfo/unist-bus-513-crawler/live/latest.json";
 
 export async function loadLive(): Promise<LiveFile> {
   const bucket = Math.floor(Date.now() / 60000);
