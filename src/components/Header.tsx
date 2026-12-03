@@ -17,7 +17,7 @@ export function Header() {
           <img src="/logo.svg" alt="" width={32} height={32} className="rounded-md" />
           <span className="text-lg font-bold">
             {t("site.name")}
-            <span className="ml-2 text-xs opacity-70">{t("site.nameEn")}</span>
+            {lang === "ko" && <span className="ml-2 text-xs opacity-70">{t("site.nameEn")}</span>}
           </span>
         </NavLink>
 
