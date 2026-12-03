@@ -4,7 +4,7 @@ import { useI18n } from "../i18n";
 export function Footer() {
   const { t, lang } = useI18n();
   return (
-    <footer className="mx-auto max-w-5xl px-4 pb-10 pt-8 text-xs leading-relaxed text-muted-foreground">
+    <footer className="w-full mx-auto max-w-5xl px-4 pb-10 pt-8 text-xs leading-relaxed text-muted-foreground">
       {lang === "ko" ? (
         <p>
           이 서비스는{" "}
