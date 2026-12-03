@@ -90,7 +90,7 @@ function DepartureLine({ row, lang, now: _now }: { row: BoardRow; lang: "ko" | "
       : row.status === "origin-wait"
         ? `${row.positionKo ?? ""} · ${t("board.status.origin-wait")}`
         : lang === "ko"
-          ? `${row.positionKo ?? ""} 출발 → UNIST 도착 예상`
+          ? `${row.positionKo ?? ""} 출발`
           : `from ${row.positionKo ?? ""}`;
   return (
     <li className="flex items-baseline gap-2 text-sm">

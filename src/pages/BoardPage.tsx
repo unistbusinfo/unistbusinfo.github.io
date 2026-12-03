@@ -96,7 +96,7 @@ function rowDetail(row: BoardRow, lang: "ko" | "en"): string {
   if (row.status === "origin-wait") {
     return lang === "ko" ? `${row.positionKo ?? ""} 출발 예정` : `departing ${row.positionKo ?? ""}`;
   }
-  return lang === "ko" ? `${row.positionKo ?? ""} 출발 → UNIST 도착 예상` : `from ${row.positionKo ?? ""}`;
+  return lang === "ko" ? `${row.positionKo ?? ""} 출발` : `from ${row.positionKo ?? ""}`;
 }
 
 function BoardTable({ rows }: { rows: BoardRow[] }) {
@@ -106,10 +106,10 @@ function BoardTable({ rows }: { rows: BoardRow[] }) {
       <table className="w-full border-collapse text-sm">
         <thead>
           <tr className="bg-primary text-primary-foreground">
-            <th scope="col" className="px-3 py-2 text-left font-semibold">{t("board.col.time")}</th>
-            <th scope="col" className="px-3 py-2 text-left font-semibold">{t("board.col.route")}</th>
-            <th scope="col" className="px-3 py-2 text-left font-semibold">{t("board.col.destination")}</th>
-            <th scope="col" className="px-3 py-2 text-left font-semibold">{t("board.col.position")}</th>
+            <th scope="col" className="px-2 md:px-3 py-2 text-left font-semibold">{t("board.col.time")}</th>
+            <th scope="col" className="px-2 md:px-3 py-2 text-left font-semibold">{t("board.col.route")}</th>
+            <th scope="col" className="px-2 md:px-3 py-2 text-left font-semibold">{t("board.col.destination")}</th>
+            <th scope="col" className="hidden md:table-cell px-3 py-2 text-left font-semibold">{t("board.col.position")}</th>
           </tr>
         </thead>
         <tbody>
@@ -118,23 +118,23 @@ function BoardTable({ rows }: { rows: BoardRow[] }) {
               key={row.key}
               className={`border-t border-border ${i % 2 === 0 ? "bg-card" : ""}`}
             >
-              <td className="px-3 py-2 font-mono text-base font-bold tabular-nums">
+              <td className="px-2 md:px-3 py-2 font-mono text-base font-bold tabular-nums">
                 {row.timeText}
                 <span className="ml-1 text-xs font-normal text-muted-foreground">
                   {row.deltaMin > 0 ? t("board.min.left", { n: row.deltaMin }) : ""}
                 </span>
               </td>
-              <td className="px-3 py-2">
+              <td className="px-2 md:px-3 py-2">
                 <span className={`route-${row.brtNo} text-lg font-bold`}>{row.brtNo}</span>
               </td>
-              <td className="px-3 py-2">
+              <td className="px-2 md:px-3 py-2">
                 <div>{lang === "ko" ? row.boardKo : row.boardEn}</div>
-                <details className="text-xs text-muted-foreground">
+                <details className="hidden md:block text-xs text-muted-foreground">
                   <summary className="cursor-pointer select-none">{lang === "ko" ? "행선 및 경유" : "via"}</summary>
                   {lang === "ko" ? row.viaKo : row.viaEn}
                 </details>
               </td>
-              <td className="px-3 py-2 text-muted-foreground">
+              <td className="hidden md:table-cell px-3 py-2 text-muted-foreground">
                 {rowDetail(row, lang)}
                 <span className="ml-1 text-xs">
                   {row.source === "live" ? `· ${t("common.live")}` : `· ${t("common.timetable.based")}`}
