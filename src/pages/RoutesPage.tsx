@@ -3,7 +3,7 @@ import { useI18n } from "../i18n";
 import { useClock } from "../hooks/useClock";
 import { useLive, useStaticData } from "../hooks/useBusData";
 import { buildBoardRows, type BoardRow } from "../lib/board";
-import { dayType } from "../lib/dywk";
+import { dayType, DAY_TYPE_LABELS } from "../lib/dywk";
 import { FreshnessBadge } from "../components/FreshnessBadge";
 import { ROUTE_ORDER } from "../routeOrder";
 
@@ -43,6 +43,7 @@ export function RoutesPage() {
     <main className="w-full mx-auto max-w-5xl px-4 py-6">
       <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
         <h1 className="text-2xl font-bold">{t("routes.title")}</h1>
+        <span className="text-sm text-muted-foreground">{DAY_TYPE_LABELS[day][lang]}</span>
         <span className="text-sm text-muted-foreground">{t("routes.subtitle")}</span>
         <span className="ml-auto">
           <FreshnessBadge fresh={fresh} ageMin={ageMin} updatedAtText={live?.fetchedAt} />
