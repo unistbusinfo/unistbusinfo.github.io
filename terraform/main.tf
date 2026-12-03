@@ -35,3 +35,10 @@ resource "github_actions_secret" "holiday_api_key" {
   secret_name     = "HOLIDAY_API_KEY"
   plaintext_value = var.holiday_api_key
 }
+
+# TAGO 버스도착정보 API (crawler 리포 폴백용) — 같은 계정 서비스키를 쓴다
+resource "github_actions_secret" "tago_api_key" {
+  repository      = "unist-bus-513-crawler"
+  secret_name     = "TAGO_API_KEY"
+  plaintext_value = var.holiday_api_key
+}
