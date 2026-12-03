@@ -1,4 +1,4 @@
-# 일회성 진단 — 러너에서 데이터 소스 도달성 확인 후 제거
+# 일회성 진단 — ITS IP별 도달성 확인 후 제거
 name: probe-its
 on:
   workflow_dispatch:
@@ -6,16 +6,16 @@ jobs:
   probe:
     runs-on: ubuntu-latest
     steps:
-      - name: 국가 대표 공공 API 도달성 (TAGO 등)
+      - name: IP별 연결 테스트 (TLS+SNI)
         run: |
-          echo "=== apis.data.go.kr (TAGO 인증 오류라도 도달하면 OK) ==="
-          curl -s --max-time 20 "https://apis.data.go.kr/1613000/ArvlInfoInqireService/getSttnAcctoArvlPrearngeInfoList?serviceKey=test&cityCode=260" -o /tmp/tago.txt -w "HTTP %{http_code}\n" || echo "FAIL"
-          head -c 300 /tmp/tago.txt; echo
-          echo "=== www.its.ulsan.kr 대조 (차단 예상) ==="
-          curl -s --max-time 15 "https://www.its.ulsan.kr/route/route.do" -o /dev/null -w "HTTP %{http_code}\n" || echo "FAIL (예상대로 차단)"
-      - name: 울산 BIS 대안 도메인 후보
-        run: |
-          for host in openapi.its.ulsan.kr bis.ulsan.kr bus.ulsan.go.kr; do
-            code=$(curl -s --max-time 10 -o /dev/null -w "%{http_code}" "https://$host/" 2>/dev/null || echo "FAIL")
-            echo "$host -> $code"
+          for ip in 210.97.27.9 210.97.27.59; do
+            echo "=== IP $ip ==="
+            curl -s --resolve "www.its.ulsan.kr:443:$ip" \
+              -X POST "https://www.its.ulsan.kr/mpng/getList.json" \
+              -H "Content-Type: text/plain" -H "User-Agent: unistbusinfo-bot/1.0" \
+              -d '{"postData":{"serviceName":"routeStationService","methodName":"getRouteStationList","paging":false},"record":{"bnodeId":40233},"sorting":[]}' \
+              --max-time 20 | head -c 200
+            echo " <- 결과"
           done
+      - name: DNS 응답 순서 확인
+        run: for i in 1 2 3 4 5 6; do getent hosts www.its.ulsan.kr; done
