@@ -31,12 +31,6 @@ variable "holiday_api_key" {
   sensitive   = true
 }
 
-variable "tago_api_key" {
-  description = "공공데이터포털(TAGO) 버스도착정보 API 서비스 키 — crawler 리포 폴백용 (같은 계정 키)"
-  type        = string
-  sensitive   = true
-}
-
 variable "github_token" {
   description = "GitHub 토큰 — org admin + repo admin:write 스코프 (시크릿 쓰기용)"
   type        = string
@@ -47,11 +41,4 @@ resource "github_actions_secret" "holiday_api_key" {
   repository      = "unistbusinfo.github.io"
   secret_name     = "HOLIDAY_API_KEY"
   plaintext_value = var.holiday_api_key
-}
-
-# TAGO 버스도착정보 API (crawler 리포 폴백용) — 같은 계정 서비스키를 쓴다
-resource "github_actions_secret" "tago_api_key" {
-  repository      = "unist-bus-513-crawler"
-  secret_name     = "TAGO_API_KEY"
-  plaintext_value = var.tago_api_key
 }
