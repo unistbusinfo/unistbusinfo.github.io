@@ -102,13 +102,16 @@ function rowDetail(row: BoardRow, lang: "ko" | "en"): string {
 function BoardTable({ rows }: { rows: BoardRow[] }) {
   const { t, lang } = useI18n();
   return (
-    <div className="mt-4 overflow-x-auto rounded-xl border border-border">
+    // 모바일: 컨테이너(px-4)를 -mx-4로 넘어 화면 풀블리드 + 셀 px-4 → 텍스트가
+    // 화면 끝에서 16px 지점 = 푸터·헤더 텍스트와 동일한 세로 정렬선 (002 후속 요청)
+    // 데스크톱: 기존대로 라운드 카드(md 이상 mx-0·px-3·rounded·전방향 보더)
+    <div className="-mx-4 mt-4 overflow-x-auto border-y border-border md:mx-0 md:rounded-xl md:border">
       <table className="w-full border-collapse text-sm">
         <thead>
           <tr className="bg-primary text-primary-foreground">
-            <th scope="col" className="px-2 md:px-3 py-2 text-left font-semibold">{t("board.col.time")}</th>
-            <th scope="col" className="px-2 md:px-3 py-2 text-left font-semibold">{t("board.col.route")}</th>
-            <th scope="col" className="px-2 md:px-3 py-2 text-left font-semibold">{t("board.col.destination")}</th>
+            <th scope="col" className="px-4 md:px-3 py-2 text-left font-semibold">{t("board.col.time")}</th>
+            <th scope="col" className="px-4 md:px-3 py-2 text-left font-semibold">{t("board.col.route")}</th>
+            <th scope="col" className="px-4 md:px-3 py-2 text-left font-semibold">{t("board.col.destination")}</th>
             <th scope="col" className="hidden md:table-cell px-3 py-2 text-left font-semibold">{t("board.col.position")}</th>
           </tr>
         </thead>
@@ -118,16 +121,16 @@ function BoardTable({ rows }: { rows: BoardRow[] }) {
               key={row.key}
               className={`border-t border-border ${i % 2 === 0 ? "bg-card" : ""}`}
             >
-              <td className="px-2 md:px-3 py-2 font-mono text-base font-bold tabular-nums">
+              <td className="px-4 md:px-3 py-2 font-mono text-base font-bold tabular-nums">
                 {row.timeText}
                 <span className="ml-1 text-xs font-normal text-muted-foreground">
                   {row.deltaMin > 0 ? t("board.min.left", { n: row.deltaMin }) : ""}
                 </span>
               </td>
-              <td className="px-2 md:px-3 py-2">
+              <td className="px-4 md:px-3 py-2">
                 <span className={`route-${row.brtNo} text-lg font-bold`}>{row.brtNo}</span>
               </td>
-              <td className="px-2 md:px-3 py-2">
+              <td className="px-4 md:px-3 py-2">
                 <div>{lang === "ko" ? row.boardKo : row.boardEn}</div>
                 <details className="hidden md:block text-xs text-muted-foreground">
                   <summary className="cursor-pointer select-none">{lang === "ko" ? "행선 및 경유" : "via"}</summary>
