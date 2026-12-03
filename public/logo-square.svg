@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- 유니스트 버스 정보 로고 (border radius 없는 정사각 버전) — 버스 정면 + split-flap 전광판 모티프 -->
+  <rect width="64" height="64" fill="#3a5ba0"/>
+  <rect x="10" y="14" width="44" height="30" rx="6" fill="#fffbe6"/>
+  <!-- split-flap 표시부 -->
+  <rect x="15" y="19" width="34" height="13" rx="2" fill="#181a24"/>
+  <line x1="32" y1="19" x2="32" y2="32" stroke="#3a5ba0" stroke-width="2"/>
+  <rect x="18" y="22.5" width="10" height="6" rx="1" fill="#ffe066"/>
+  <rect x="36" y="22.5" width="10" height="6" rx="1" fill="#ffe066"/>
+  <!-- 방향등 (골드) -->
+  <rect x="12" y="36" width="8" height="4" rx="2" fill="#f7c873"/>
+  <rect x="44" y="36" width="8" height="4" rx="2" fill="#f7c873"/>
+  <!-- 바퀴 -->
+  <circle cx="21" cy="47" r="6" fill="#1a2238"/>
+  <circle cx="21" cy="47" r="2.5" fill="#bccdf0"/>
+  <circle cx="43" cy="47" r="6" fill="#1a2238"/>
+  <circle cx="43" cy="47" r="2.5" fill="#bccdf0"/>
+</svg>
