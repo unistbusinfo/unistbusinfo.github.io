@@ -13,9 +13,40 @@
  * - 재시도 3회, 실패 시 비정상 종료 → 워크플로우가 push를 생략해 직전 스냅샷이 유지된다
  */
 import { writeFile } from "node:fs/promises";
+import { execFile } from "node:child_process";
 
 const ENDPOINT = "https://www.its.ulsan.kr/mpng/getList.json";
 const UA = "unistbusinfo-bot/1.0 (+https://unistbusinfo.github.io)";
+
+/**
+ * ITS 서버는 DNS가 두 IP를 돌려주는데 그 중 하나(210.97.27.59)는 해외(GitHub 러너)에서
+ * 차단되어 있다 (실측 2026-12-04). curl --resolve로 검증된 IP를 고정하고, 실패 시 DNS로 재시도.
+ */
+const PINNED_IP = "210.97.27.9";
+
+/** curl로 ITS POST — 검증된 IP 고정, 빈 응답 시 DNS 원래 이름으로 재시도 */
+function curlPost(body) {
+  const run = (extraArgs) =>
+    new Promise((resolve, reject) => {
+      execFile(
+        "curl",
+        ["-s", "-X", "POST", ENDPOINT,
+         "-H", `User-Agent: ${UA}`,
+         "-H", "Content-Type: text/plain",
+         "--max-time", "45",
+         ...extraArgs,
+         "--data-binary", body],
+        { timeout: 50_000, maxBuffer: 10 * 1024 * 1024 },
+        (error, stdout) => (error ? reject(error) : resolve(stdout)),
+      );
+    });
+  return run(["--resolve", `www.its.ulsan.kr:443:${PINNED_IP}`]).then(async (stdout) => {
+    if (stdout.trim()) return stdout;
+    const fallback = await run([]); // 고정 IP 실패 → DNS로 재시도 (IP 변경 대비)
+    if (!fallback.trim()) throw new Error("ITS 빈 응답 (연결 실패)");
+    return fallback;
+  });
+}
 
 /** 수집 정류장 — UNIST 6곳 (서비스 ID. its-api-notes §5) */
 const STOPS = [40233, 40234, 40232, 40231, 40230, 40229];
@@ -38,14 +69,7 @@ async function fetchArrivals(serviceId) {
   let lastError = null;
   for (let attempt = 1; attempt <= RETRIES; attempt++) {
     try {
-      const res = await fetch(ENDPOINT, {
-        method: "POST",
-        headers: { "Content-Type": "text/plain", "User-Agent": UA },
-        body,
-        signal: AbortSignal.timeout(TIMEOUT_MS),
-      });
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const json = await res.json();
+      const json = JSON.parse(await curlPost(body));
       if (json.resultCode !== "200") throw new Error(`ITS resultCode ${json.resultCode}`);
       return Array.isArray(json.rows) ? json.rows : [];
     } catch (error) {

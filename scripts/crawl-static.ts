@@ -7,12 +7,43 @@
  * - 간헐적 빈 응답 → 재시도 3회
  */
 import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { execFile } from "node:child_process";
 import { z } from "zod";
 import type { DayType, DirKey, RouteInfo } from "../src/lib/types";
 
 const ENDPOINT = "https://www.its.ulsan.kr/mpng/getList.json";
 const UA = "unistbusinfo-bot/1.0 (+https://unistbusinfo.github.io)";
 const DATA_DIR = new URL("../public/data/", import.meta.url).pathname;
+
+/**
+ * ITS 서버는 DNS가 두 IP를 돌려주는데 그 중 하나(210.97.27.59)는 해외(Azure 러너)에서
+ * 차단되어 있다. curl --resolve로 검증된 IP를 고정하고, 실패 시 DNS 원래 이름으로 재시도한다
+ * (IP가 미래에 바뀌는 경우 대비). 실측: 210.97.27.9 = 러너에서 200 OK (2026-12-04 프로브).
+ */
+const PINNED_IP = "210.97.27.9";
+
+async function curlPost(body: string): Promise<unknown> {
+  const run = (extraArgs: string[]) =>
+    new Promise<string>((resolve, reject) => {
+      execFile(
+        "curl",
+        [
+          "-s", "-X", "POST", ENDPOINT,
+          "-H", `User-Agent: ${UA}`,
+          "-H", "Content-Type: text/plain",
+          "--max-time", "45",
+          ...extraArgs,
+          "--data-binary", body,
+        ],
+        { timeout: 50_000, maxBuffer: 10 * 1024 * 1024 },
+        (error, stdout) => (error ? reject(error) : resolve(stdout)),
+      );
+    });
+  let stdout = await run(["--resolve", `www.its.ulsan.kr:443:${PINNED_IP}`]);
+  if (!stdout.trim()) stdout = await run([]); // 고정 IP 실패 시 DNS로 재시도
+  if (!stdout.trim()) throw new Error("ITS 빈 응답 (연결 실패)");
+  return JSON.parse(stdout) as unknown;
+}
 
 // ── 노선 스펙 (ID 출처: its-api-notes.md §5 — routeService 실측) ──────────────
 type DirSpec = {
@@ -190,14 +221,7 @@ async function itsGetList<T extends z.ZodTypeAny>(
   let lastError: unknown = null;
   for (let attempt = 1; attempt <= 3; attempt++) {
     try {
-      const res = await fetch(ENDPOINT, {
-        method: "POST",
-        headers: { "Content-Type": "text/plain", "User-Agent": UA },
-        body,
-        signal: AbortSignal.timeout(45_000), // 실측: 노드ID 오입력 시 30초 지연 — 길게 잡는다
-      });
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const json: unknown = await res.json();
+      const json = await curlPost(body);
       const parsed = listEnvelope(rowSchema).parse(json);
       if (parsed.resultCode !== "200") {
         // 간헐적 ITS 조회 실패(300) — 재시도 대상으로 던진다
