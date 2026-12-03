@@ -39,6 +39,17 @@
 - **결정**: 2026-12-04 사용자 확인 — 불확실성 없음, 배포까지 전부 진행.
   배포 대상: org root 사이트 저장소 `unistbusinfo/unistbusinfo.github.io` (public).
 
+## D7 — 002 변경 (2026-12-04 사용자 지시)
+
+- Split-flap 뷰·서울남산체 제거, 계승 관계 표기(Bus HeXA/안윤표 → 황현규), 탭 명칭
+  (출발 안내/노선별 출발), 게시판 최대 10행+전체보기, "정적 예상" 문구 제거,
+  `/unist` → `/routes`, 노선별·방면별 카드 분리
+- 라이브 크롤러를 `unist-bus-513-crawler` 리포로 분리, **운행시간 외(첫차 전) 크롤 스킵**,
+  crawler 리포 live 브랜치는 **일반 커밋 누적 허용** (force-push 요구 완화 — D1의 커밋 비누적
+  제약은 crawler 분리로 실질 폐기, 헌법 제2조 3항 개정)
+- HOLIDAY_API_KEY: ego-browser 발급 시도 + Terraform으로 secret 셋업 (`terraform/`)
+- MIT LICENSE · CONTRIBUTING.md 추가
+
 ## 기술적 근거 (연구 결과 요약)
 
 상세·재현 스니펫: `specs/changes/001--initial-implementation/data/its-api-notes.md`

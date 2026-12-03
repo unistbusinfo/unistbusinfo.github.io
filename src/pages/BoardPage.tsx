@@ -5,23 +5,19 @@ import { useLive, useStaticData } from "../hooks/useBusData";
 import { buildBoardRows, type BoardRow } from "../lib/board";
 import { dayType, DAY_TYPE_LABELS } from "../lib/dywk";
 import { FreshnessBadge } from "../components/FreshnessBadge";
-import { FlapRow } from "../components/Flap";
-import { AlertTriangle, Table2, PanelsTopLeft } from "lucide-react";
+import { AlertTriangle, ChevronsDown, ChevronsUp } from "lucide-react";
+import { ROUTE_ORDER } from "../routeOrder";
 
-const ROUTE_ORDER = ["513", "713", "743", "753", "1115"];
+/** 게시판 기본 표시 행 수 — 전체보기 버튼으로 확장 (002 C4) */
+const VISIBLE_ROWS = 10;
 
-type ViewMode = "table" | "flap";
-const VIEW_KEY = "unistbusinfo.boardView";
-
-/** 출발 게시판 `/` — 표/split-flap 토글, 라이브·시간표 병합 (REQ-BOARD-1~4) */
+/** 출발 안내 `/` — 다음 출발 목록 (라이브·시간표 병합, REQ-BOARD-1~4) */
 export function BoardPage() {
   const { t, lang } = useI18n();
   const { date, minutes } = useClock();
-  const { routes, timetables, travel, holidays, error } = useStaticData(ROUTE_ORDER);
-  const { live, fresh, ageMin } = useLive();
-  const [view, setView] = useState<ViewMode>(() =>
-    (localStorage.getItem(VIEW_KEY) === "flap" ? "flap" : "table") as ViewMode,
-  );
+  const { routes, timetables, travel, holidays } = useStaticData(ROUTE_ORDER);
+  const { live, fresh, ageMin, error } = useLive();
+  const [showAll, setShowAll] = useState(false);
 
   const day = dayType(date, holidays ?? []);
 
@@ -38,57 +34,30 @@ export function BoardPage() {
     });
   }, [routes, timetables, travel, live, fresh, day, minutes]);
 
-  const setViewPersist = (v: ViewMode) => {
-    setView(v);
-    localStorage.setItem(VIEW_KEY, v);
-  };
+  const visibleRows = showAll ? rows : rows.slice(0, VISIBLE_ROWS);
+  const hiddenCount = rows.length - visibleRows.length;
+  const bannerText = fresh
+    ? null
+    : error
+      ? t("common.live.error")
+      : live
+        ? t("common.live.stale")
+        : t("board.loading");
 
   return (
     <main className="mx-auto max-w-5xl px-4 py-6">
       <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
         <h1 className="text-2xl font-bold">{t("board.title")}</h1>
-        <span className="text-sm text-muted-foreground">
-          {DAY_TYPE_LABELS[day][lang]}
-        </span>
-        <span className="ml-auto flex items-center gap-2">
-          {fresh ? (
-            <FreshnessBadge fresh ageMin={ageMin} updatedAtText={live?.fetchedAt} />
-          ) : (
-            <FreshnessBadge fresh={false} ageMin={null} />
-          )}
-          <div
-            className="flex overflow-hidden rounded-md border border-border text-sm"
-            role="group"
-            aria-label={t("board.view.table")}
-          >
-            <button
-              type="button"
-              aria-pressed={view === "table"}
-              onClick={() => setViewPersist("table")}
-              className={`flex items-center gap-1 px-3 py-1 ${view === "table" ? "bg-primary text-primary-foreground" : "text-muted-foreground"}`}
-            >
-              <Table2 size={14} /> {t("board.view.table")}
-            </button>
-            <button
-              type="button"
-              aria-pressed={view === "flap"}
-              onClick={() => setViewPersist("flap")}
-              className={`flex items-center gap-1 px-3 py-1 ${view === "flap" ? "bg-primary text-primary-foreground" : "text-muted-foreground"}`}
-            >
-              <PanelsTopLeft size={14} /> {t("board.view.flap")}
-            </button>
-          </div>
+        <span className="text-sm text-muted-foreground">{DAY_TYPE_LABELS[day][lang]}</span>
+        <span className="ml-auto">
+          <FreshnessBadge fresh={fresh} ageMin={ageMin} updatedAtText={live?.fetchedAt} />
         </span>
       </div>
 
-      {!fresh && (
+      {bannerText && (
         <p className="mt-3 flex items-center gap-2 rounded-md bg-muted px-3 py-2 text-sm text-muted-foreground">
           <AlertTriangle size={16} aria-hidden />
-          {live == null
-            ? error
-              ? t("common.live.error")
-              : t("board.loading")
-            : t("common.live.stale")}
+          {bannerText}
         </p>
       )}
 
@@ -96,20 +65,23 @@ export function BoardPage() {
         <p className="mt-6 text-muted-foreground">
           {routes && timetables ? t("board.empty") : t("board.loading")}
         </p>
-      ) : view === "table" ? (
-        <BoardTable rows={rows} />
       ) : (
-        <div className="mt-4 rounded-xl bg-[#181a24] p-2">
-          {rows.map((row) => (
-            <FlapRow
-              key={row.key}
-              time={row.timeText}
-              routeNo={row.brtNo}
-              destination={lang === "ko" ? row.boardKo : row.boardEn}
-              detail={rowDetail(row, lang)}
-            />
-          ))}
-        </div>
+        <>
+          <BoardTable rows={visibleRows} />
+          {rows.length > VISIBLE_ROWS && (
+            <div className="mt-3 flex justify-center">
+              <button
+                type="button"
+                onClick={() => setShowAll((s) => !s)}
+                className="flex items-center gap-1 rounded-full border border-border bg-card px-4 py-1.5 text-sm font-semibold text-foreground hover:bg-primary hover:text-primary-foreground"
+                aria-expanded={showAll}
+              >
+                {showAll ? <ChevronsUp size={15} /> : <ChevronsDown size={15} />}
+                {showAll ? t("board.show.less") : `${t("board.show.all")}${hiddenCount > 0 ? ` (${hiddenCount})` : ""}`}
+              </button>
+            </div>
+          )}
+        </>
       )}
     </main>
   );
@@ -118,13 +90,13 @@ export function BoardPage() {
 function rowDetail(row: BoardRow, lang: "ko" | "en"): string {
   if (row.status === "approaching") {
     return lang === "ko"
-      ? `${row.positionKo ?? ""} · ${row.deltaMin}분 후`
-      : `${row.positionKo ?? ""} · in ${row.deltaMin} min`;
+      ? `${row.positionKo ?? ""} · ${row.deltaMin}분 후 도착`
+      : `${row.positionKo ?? ""} · arriving in ${row.deltaMin} min`;
   }
   if (row.status === "origin-wait") {
     return lang === "ko" ? `${row.positionKo ?? ""} 출발 예정` : `departing ${row.positionKo ?? ""}`;
   }
-  return lang === "ko" ? `${row.positionKo ?? ""} 출발 → 도착 예상` : `from ${row.positionKo ?? ""}`;
+  return lang === "ko" ? `${row.positionKo ?? ""} 출발 → UNIST 도착 예상` : `from ${row.positionKo ?? ""}`;
 }
 
 function BoardTable({ rows }: { rows: BoardRow[] }) {

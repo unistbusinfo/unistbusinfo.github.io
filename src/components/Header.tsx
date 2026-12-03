@@ -58,12 +58,12 @@ export function Header() {
         </div>
       </div>
 
-      {/* 탭 네비 — 2페이지 스코프 (design.md §3.4) */}
+      {/* 탭 네비 — 2페이지 스코프 (002 C3) */}
       <nav className="mx-auto flex max-w-5xl gap-1 px-4">
         {(
           [
             { to: "/", label: t("nav.board") },
-            { to: "/unist", label: t("nav.unist") },
+            { to: "/routes", label: t("nav.routes") },
           ] as const
         ).map((item) => (
           <NavLink

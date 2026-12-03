@@ -23,8 +23,9 @@
 2. 외부 데이터 획득은 GitHub Actions(서버 사이드)만 수행한다. 울산 ITS 웹 API는
    CORS 정책(중복 `Access-Control-Allow-Origin`)으로 브라우저에서 직접 호출할 수 없다.
    브라우저는 오직 GitHub Pages/raw.githubusercontent.com이 제공하는 정적 JSON만 읽는다.
-3. 라이브 데이터(`live` 브랜치)는 **항상 정확히 1개 커밋**으로 유지한다 —
-   매 갱신은 orphan 재작성 + force push다. 커밋 누적 금지.
+3. 라이브 데이터는 별도 크롤러 리포(`unistbusinfo/unist-bus-513-crawler`)의 `live`
+   브랜치에 일반 커밋으로 기록한다 (스냅샷 감사 로그 역할). 수집 실패 시 push를 생략해
+   직전 스냅샷을 유지한다. main 리포는 라이브 브랜치를 갖지 않는다.
 4. 정적 데이터(시간표·노선·정류장·공휴일)는 main 브랜치 `public/data/`에서 관리하고,
    갱신은 Actions가 검증 후 커밋하며 변경 감지 시에만 커밋한다.
 5. ITS API 호출은 재시도(3회 이상)·긴 타임아웃(30초 이상)·직전 성공값 보존을 의무화한다.
@@ -46,8 +47,8 @@
 
 1. 테마는 tweakcn **Starry Night**(shadcn/ui CSS 변수)를 기준으로 하고 라이트/다크를
    모두 지원한다. 색상을 크게 벗어나는 테마 변경은 개정 사안이다.
-2. UI 폰트는 Pretendard(self-host), 전광판(split-flap)은 서울남산체다.
-   외부 CDN 폰트·스크립트를 로드하지 않는다.
+2. UI 폰트는 Pretendard(self-host)만 사용한다. 외부 CDN 폰트·스크립트를 로드하지 않는다.
+   (002 변경으로 split-flap 전광판·서울남산체는 제거됨)
 3. UI 문구는 ko/en 이중 지원을 유지한다(기본 ko). 데이터 문자열(정류장명 등)은 한국어 단일 표기를 허용한다.
 4. 접근성: 표는 시맨틱 마크업, 명도 대비 4.5:1, 키보드 조작 가능을 유지한다.
 

@@ -4,7 +4,7 @@ import { I18nProvider } from "./i18n";
 import { Header } from "./components/Header";
 import { Footer } from "./components/Footer";
 import { BoardPage } from "./pages/BoardPage";
-import { UnistPage } from "./pages/UnistPage";
+import { RoutesPage } from "./pages/RoutesPage";
 
 const queryClient = new QueryClient({
   defaultOptions: { queries: { refetchOnWindowFocus: false } },
@@ -19,7 +19,7 @@ export default function App() {
             <Header />
             <Routes>
               <Route path="/" element={<BoardPage />} />
-              <Route path="/unist" element={<UnistPage />} />
+              <Route path="/routes" element={<RoutesPage />} />
               <Route path="*" element={<BoardPage />} />
             </Routes>
             <Footer />

@@ -27,12 +27,12 @@ export async function loadTimetables(brtNos: string[]): Promise<Record<string, T
 }
 
 /**
- * live.json 로더 — orphan live 브랜치의 raw 파일.
+ * live.json 로더 — 크롤러 리포(unistbusinfo/unist-bus-513-crawler)의 orphan live 브랜치.
  * raw CDN은 5분 캐시를 두므로 1분 버킷 쿼리 파라미터로 캐시를 깨 negotiate한다
  * (본문 fetchedAt 기준으로 신선도를 판정하므로 헤더는 무시한다 — design.md §3.1).
  */
 const LIVE_RAW_URL =
-  "https://raw.githubusercontent.com/unistbusinfo/unistbusinfo.github.io/live/live.json";
+  "https://raw.githubusercontent.com/unistbusinfo/unist-bus-513-crawler/live/live.json";
 
 export async function loadLive(): Promise<LiveFile> {
   const bucket = Math.floor(Date.now() / 60000);

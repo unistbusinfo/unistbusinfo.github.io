@@ -1,11 +1,44 @@
 import { useI18n } from "../i18n";
 
-/** 푸터 — 출처 고지·면책·공식 지도 외부 링크 (REQ-COMMON-7, 헌법 제5조) */
+/** 푸터 — 계승 관계·출처 고지·면책·공식 지도 외부 링크 (REQ-COMMON-7, 002 C2) */
 export function Footer() {
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
   return (
     <footer className="mx-auto max-w-5xl px-4 pb-10 pt-8 text-xs leading-relaxed text-muted-foreground">
-      <p>{t("footer.source")}</p>
+      {lang === "ko" ? (
+        <p>
+          이 서비스는{" "}
+          <a className="underline" href="https://github.com/Raon1123" target="_blank" rel="noreferrer">
+            안윤표
+          </a>
+          님이 관리하던{" "}
+          <a className="underline" href="https://bus.hexa.pro" target="_blank" rel="noreferrer">
+            Bus HeXA
+          </a>
+          를 계승한 서비스이며, 현재는{" "}
+          <a className="underline" href="https://github.com/01Joseph-Hwang10" target="_blank" rel="noreferrer">
+            황현규
+          </a>
+          가 관리하고 있습니다.
+        </p>
+      ) : (
+        <p>
+          A successor to{" "}
+          <a className="underline" href="https://bus.hexa.pro" target="_blank" rel="noreferrer">
+            Bus HeXA
+          </a>{" "}
+          (maintained by{" "}
+          <a className="underline" href="https://github.com/Raon1123" target="_blank" rel="noreferrer">
+            Ahn Yoon-pyo
+          </a>
+          ), now maintained by{" "}
+          <a className="underline" href="https://github.com/01Joseph-Hwang10" target="_blank" rel="noreferrer">
+            Hwang Hyeon-gyu
+          </a>
+          .
+        </p>
+      )}
+      <p className="mt-1">{t("footer.source")}</p>
       <p className="mt-1">
         <a
           className="underline"
@@ -25,7 +58,6 @@ export function Footer() {
           {t("footer.github")}
         </a>
       </p>
-      <p className="mt-1">{t("footer.made")}</p>
     </footer>
   );
 }
