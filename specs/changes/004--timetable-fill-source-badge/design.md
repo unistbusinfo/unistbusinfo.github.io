@@ -55,7 +55,7 @@ rows.sort(deltaMin 오름차순 → route order → timeText → key)
 | `components/SourceBadge.tsx` (신규) | live = 초록 펄스 점 + "실시간" (bg-primary/10·text-primary) / timetable = "시간표" (bg-muted·text-muted-foreground). 시각 셀에 인라인 배치 → 모바일 가시 (REQ-BOARD-7) |
 | `components/LiveNotice.tsx` (신규) | 배너 통합: !fresh → 기존 경고문(오류/스테일/로딩), fresh+tago → TAGO 안내(bg-primary/10, Info 아이콘). Board·Routes 양쪽에서 사용 |
 | `components/rowDetail.ts` (신규 유틸) | 위치 컬럼·카드 상세 문구 생성 — 출처 문자열 제거로 `·` 중복(P5) 해소, 513 도착예상 접미 |
-| `FreshnessBadge` (수정) | fresh + source==="tago" → "실시간 (TAGO 폴백)" 문구 |
+| `FreshnessBadge` (수정) | 기존 유지 — "실시간 · N분 전" (TAGO 문구는 사용자 판단으로 미표시) |
 
 게시판 시각 셀: `{timeText} {N분 남음} {SourceBadge}` — 텍스트 크기 11px 칩으로 밀도 유지.
 노선 카드 출발 행: `{timeText} {SourceBadge} {상세 문구}` — 기존 `· 실시간` 텍스트 제거.

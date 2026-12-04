@@ -18,13 +18,13 @@
 ## 3. UI (`src/`)
 
 - [x] 3.1 `SourceBadge` 컴포넌트 신규
-- [x] 3.2 `LiveNotice` 배너 컴포넌트 신규 — Board·Routes 공통 (stale/오류/TAGO 안내)
+- [x] 3.2 `LiveNotice` 배너 컴포넌트 신규 — Board·Routes 공통 (stale/오류/로딩만 — TAGO 안내는 사용자 판단으로 제거)
 - [x] 3.3 `rowDetail` 유틸 신규 — 출처 중복 제거(P5)·513 도착예상 접미·TAGO 위치 부재 행 처리
-- [x] 3.4 `FreshnessBadge` — TAGO 폴백 문구
+- [x] 3.4 `FreshnessBadge` — 기존 문구 유지 (TAGO 폴백 문구는 사용자 판단으로 미표시)
 - [x] 3.5 `BoardPage` — 배지·배너·nowMs 전달·전체보기 복원 확인
 - [x] 3.6 `RoutesPage` — 카드 행 배지·nowMs 전달·미사용 prop 정리
 - [x] 3.7 `types.ts` — `LiveFile.source` 추가
-- [x] 3.8 `i18n.tsx` — 신규 키 4종
+- [x] 3.8 `i18n.tsx` — `common.timetable`·`board.est.unist` 추가 (`common.live.tago` 2종은 REQ-BOARD-8 삭제로 미도입)
 
 ## 4. 검증·배포
 

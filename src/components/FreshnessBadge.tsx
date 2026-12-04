@@ -3,18 +3,16 @@ import { useI18n } from "../i18n";
 /**
  * 신선도 배지 (REQ-COMMON-4, 헌법 제5조 1항).
  * fresh: "실시간 + N분 전" / stale: 경고 배지 — 호출부가 폴백 문구를 함께 보인다.
- * source "tago"면 폴백임을 문구에 명시한다 (004 REQ-BOARD-8).
+ * (004 후반 사용자 판단: TAGO 폴백 문구·배너는 표시하지 않는다)
  */
 export function FreshnessBadge({
   fresh,
   ageMin,
   updatedAtText,
-  source,
 }: {
   fresh: boolean;
   ageMin: number | null;
   updatedAtText?: string;
-  source?: "its" | "tago";
 }) {
   const { t } = useI18n();
   if (fresh) {
@@ -24,7 +22,7 @@ export function FreshnessBadge({
         title={updatedAtText}
       >
         <span aria-hidden className="inline-block h-2 w-2 rounded-full bg-current" />
-        {source === "tago" ? t("common.live.tago") : t("common.live")}
+        {t("common.live")}
         {ageMin !== null && ageMin > 0 ? ` · ${t("board.minutes.ago", { n: ageMin })}` : ""}
       </span>
     );

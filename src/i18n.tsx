@@ -41,9 +41,6 @@ const STRINGS = {
     "common.live": "실시간",
     "common.timetable": "시간표",
     "common.timetable.based": "시간표 기준",
-    "common.live.tago": "실시간 (TAGO 폴백)",
-    "common.live.tago.notice":
-      "ITS 실시간 수집이 일시 차단되어 공공데이터포털(TAGO) 폴백 데이터를 사용합니다 — 기점 노선(713·743·753·1115)은 시간표 기준으로 표시됩니다.",
     "common.updated.at": "{t} 업데이트",
     "common.live.stale": "실시간 데이터 없음 — 시간표 기준으로 표시",
     "common.live.error": "실시간 데이터를 가져올 수 없습니다",
@@ -81,9 +78,6 @@ const STRINGS = {
     "common.live": "Live",
     "common.timetable": "Timetable",
     "common.timetable.based": "Timetable-based",
-    "common.live.tago": "Live (TAGO fallback)",
-    "common.live.tago.notice":
-      "ITS live collection is temporarily blocked — using public data portal (TAGO) fallback. Origin routes (713·743·753·1115) are shown from the timetable.",
     "common.updated.at": "updated {t}",
     "common.live.stale": "No live data — showing timetable",
     "common.live.error": "Live data unavailable",

@@ -47,7 +47,7 @@ export function BoardPage() {
         <h1 className="text-2xl font-bold">{t("board.title")}</h1>
         <span className="text-sm text-muted-foreground">{DAY_TYPE_LABELS[day][lang]}</span>
         <span className="ml-auto">
-          <FreshnessBadge fresh={fresh} ageMin={ageMin} updatedAtText={live?.fetchedAt} source={live?.source} />
+          <FreshnessBadge fresh={fresh} ageMin={ageMin} updatedAtText={live?.fetchedAt} />
         </span>
       </div>
 
