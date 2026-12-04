@@ -24,7 +24,7 @@
 
 리포 구성:
   unistbusinfo.github.io   이 리포 — 앱 + 정적 데이터 + 시간표 크롤 워크플로우
-  unist-bus-crawler    라이브 크롤러 — 5분 주기 도착예측 수집 → live.json 커밋
+  unist-bus-crawler    라이브 크롤러 — 5분 주기 도착예측 수집 → live/latest.json 커밋
 
 이 리포의 Actions:
   deploy.yml        push(main) → 빌드 → Pages 배포
@@ -34,7 +34,7 @@
 - 설계 근거·제약: `specs/constitution/constitution.md` (프로젝트 헌법) ·
   `specs/changes/` (변경 계획 + ITS API 검증 노트)
 - 테마: tweakcn **Starry Night** (라이트/다크) · 폰트: Pretendard (self-host)
-- 페이지: `/` 출발 안내 · `/routes` 노선별 출발
+- 페이지: `/` 출발 안내 · `/routes` 노선별 출발 · `/map` 노선도
 
 ## 개발
 
@@ -51,8 +51,10 @@ pnpm crawl:static   # public/data/*.json 갱신 (ITS 크롤)
 ## 운영 노트
 
 - 라이브 크롤링은 [unist-bus-crawler](https://github.com/unistbusinfo/unist-bus-crawler)가
-  담당한다 — 매 5분 ITS 도착예측을 수집해 그 리포의 `live` 브랜치에 커밋한다.
-  운행시간(첫차 05:00 전 30분 ~ 자정) 외에는 크롤을 스킵한다.
+  담당한다 — GCP Cloud Scheduler가 5분 주기로 repository_dispatch를 발행하고, 크롤러가
+  ITS 도착예측을 수집해 그 리포 main 브랜치의 `live/latest.json`에 커밋한다 (Pages로 서빙).
+  운행시간(첫차 05:00 전 30분 ~ 자정) 외에는 크롤을 스킵하고, 수집 실패는 정류장 단위로
+  격리해 전 정류장 실패일 때만 커밋을 생략한다.
 - 저장소는 **public을 유지**해야 한다 — Pages·Actions 무료 운영의 전제 (헌법 제1조 2항).
 - `HOLIDAY_API_KEY` (공공데이터포털 한국천문연구원 특일 API, 시크릿) 가 있으면
   crawl-static이 연간 공휴일을 자동 갱신한다 (Terraform으로 셋업 — `terraform/`).
