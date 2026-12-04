@@ -27,16 +27,18 @@ export async function loadTimetables(brtNos: string[]): Promise<Record<string, T
 }
 
 /**
- * live.json 로더 — 크롤러 리포(unistbusinfo/unist-bus-513-crawler)의 orphan live 브랜치.
- * raw CDN은 5분 캐시를 두므로 1분 버킷 쿼리 파라미터로 캐시를 깨 negotiate한다
- * (본문 fetchedAt 기준으로 신선도를 판정하므로 헤더는 무시한다 — design.md §3.1).
+ * live.json 로더 — 크롤러 리포(unistbusinfo/unist-bus-513-crawler)의 GitHub Pages 파일.
+ * raw CDN은 브랜치 404 캐시 문제(실측)로 폐기하고, 같은 org 도메인의 crawler 리포
+ * Pages로 서빙한다 (same-origin이라 CORS 제약 없음).
+ * Pages/CDN 캐시(max-age 600)는 1분 버킷 쿼리로 깨고, 신선도는 본문 fetchedAt 기준
+ * 으로 판정한다 (헤더 무시 — design.md §3.1).
  */
-const LIVE_RAW_URL =
-  "https://raw.githubusercontent.com/unistbusinfo/unist-bus-513-crawler/live/latest.json";
+const LIVE_URL =
+  "https://unistbusinfo.github.io/unist-bus-513-crawler/live/latest.json";
 
 export async function loadLive(): Promise<LiveFile> {
   const bucket = Math.floor(Date.now() / 60000);
-  const res = await fetch(`${LIVE_RAW_URL}?t=${bucket}`);
+  const res = await fetch(`${LIVE_URL}?t=${bucket}`);
   if (!res.ok) throw new Error(`live.json 로드 실패: HTTP ${res.status}`);
   return (await res.json()) as LiveFile;
 }
