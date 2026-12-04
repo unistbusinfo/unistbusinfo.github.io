@@ -122,8 +122,8 @@ body {
 .route-svg .route-river { fill: none; stroke: #9ec7e8; stroke-width: 6; opacity: 0.55; }
 .dark .route-svg .route-river { stroke: #3c5a78; }
 .route-svg .route-water-label { fill: var(--muted-foreground); font-size: 17px; }
-.route-svg .route-rail-base { stroke: var(--foreground); stroke-width: 3; opacity: 0.8; }
-.route-svg .route-rail-dash { stroke: var(--background); stroke-width: 1.6; stroke-dasharray: 7 7; }
+.route-svg .route-rail-base { fill: none; stroke: var(--foreground); stroke-width: 3; opacity: 0.8; }
+.route-svg .route-rail-dash { fill: none; stroke: var(--background); stroke-width: 1.6; stroke-dasharray: 7 7; }
 .route-svg .route-rail-label { fill: var(--muted-foreground); font-size: 17px; }
 .route-svg .route-label { fill: var(--foreground); font-size: 17px; font-weight: 600; }
 .route-svg .route-stop { fill: var(--background); stroke-width: 3.5; }
