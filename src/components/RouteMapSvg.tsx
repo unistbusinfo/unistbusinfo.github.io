@@ -8,7 +8,19 @@ import {
   ROUTE_PATHS,
   ROUTE_MAP_LINES,
   type MapStation,
+  type MapText,
 } from "../lib/routeMapData";
+import { useI18n, type Lang } from "../i18n";
+
+/** 라벨 텍스트 선택 — EN은 en 우선, 없으면 한국어 폴백 (009 D4) */
+function labelOf(l: MapText, lang: Lang): string {
+  return lang === "en" && l.en ? l.en : l.text;
+}
+
+/** 라벨 2줄 선택 (현대중공업·울산대학병원) — EN은 linesEn 우선 (009 D4) */
+function labelLinesOf(l: MapText, lang: Lang): string[] {
+  return lang === "en" && l.linesEn ? l.linesEn : (l.lines ?? []);
+}
 
 /**
  * 노선도 SVG 개략도 — 구앱(bus.hexa.pro/info) 노선도를 이식 (007 REQ-MAP-1·2·3).
@@ -23,20 +35,21 @@ export function RouteMapSvg({
   onSelectLine: (no: string) => void;
   onSelectStop: (station: MapStation) => void;
 }) {
+  const { t, lang } = useI18n();
   const dim = (serves: boolean) => (activeLine !== "" && !serves ? 0.12 : undefined);
   return (
     <svg
       className="route-svg"
       viewBox="0 0 2108 894"
       role="group"
-      aria-label="버스 노선도 (실제 위치를 참고한 개략도)"
+      aria-label={t("map.svg.aria")}
       xmlns="http://www.w3.org/2000/svg"
     >
       <path className="route-water" d={MAP_WATER.sea} />
       <path className="route-river" d={MAP_WATER.river} />
       {MAP_WATER.labels.map((l) => (
         <text key={`w-${l.text}`} className="route-water-label" x={l.x} y={l.y} textAnchor={l.anchor}>
-          {l.text}
+          {labelOf(l, lang)}
         </text>
       ))}
 
@@ -49,7 +62,7 @@ export function RouteMapSvg({
       {MAP_RAILS.flatMap((rail) =>
         rail.labels.map((l) => (
           <text key={`${rail.key}-${l.y}-${l.anchor}`} className="route-rail-label" x={l.x} y={l.y} textAnchor={l.anchor}>
-            {l.text}
+            {labelOf(l, lang)}
           </text>
         )),
       )}
@@ -77,7 +90,10 @@ export function RouteMapSvg({
             className="route-station"
             tabIndex={0}
             role="button"
-            aria-label={`${st.label} 정류장 — ${st.lines.join(", ")}번`}
+            aria-label={t("map.station.aria", {
+              name: lang === "en" ? st.labelEn : st.label,
+              lines: st.lines.join(", "),
+            })}
             onClick={() => onSelectStop(st)}
             onKeyDown={(e) => {
               if (e.key === "Enter" || e.key === " ") {
@@ -112,13 +128,13 @@ export function RouteMapSvg({
         return (
           <text key={l.id} className="route-label" x={l.x} y={l.y} textAnchor={l.anchor} opacity={dim(serves)}>
             {l.lines ? (
-              l.lines.map((line, i) => (
+              labelLinesOf(l, lang).map((line, i) => (
                 <tspan key={line} x={l.x} dy={i === 0 ? 0 : 22}>
                   {line}
                 </tspan>
               ))
             ) : (
-              l.text
+              labelOf(l, lang)
             )}
           </text>
         );
@@ -133,7 +149,7 @@ export function RouteMapSvg({
             data-line={pill.no}
             tabIndex={0}
             role="button"
-            aria-label={`${pill.no}번 노선만 보기`}
+            aria-label={t("map.pill.aria", { no: pill.no })}
             onClick={() => onSelectLine(active ? "" : pill.no)}
             onKeyDown={(e) => {
               if (e.key === "Enter" || e.key === " ") {
@@ -151,7 +167,7 @@ export function RouteMapSvg({
       })}
 
       <text className="route-credit" x={2096} y={882} textAnchor="end">
-        실제 위치를 참고한 개략도 · 거리는 정확하지 않음
+        {t("map.svg.credit")}
       </text>
     </svg>
   );

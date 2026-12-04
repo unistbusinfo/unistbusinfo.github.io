@@ -42,11 +42,15 @@ export type MapAnchor = "start" | "middle" | "end";
 
 export type MapText = {
   text: string;
+  /** 영문 표기 — EN에서 en 우선, 없으면 text 폴백 (009 D3) */
+  en?: string;
   x: number;
   y: number;
   anchor: MapAnchor;
   /** 2줄 라벨 (현대중공업·울산대학병원) */
   lines?: string[];
+  /** lines의 영문 — en과 함께 사용 (009 D3) */
+  linesEn?: string[];
 };
 
 /** 수역·하천 (개략) */
@@ -55,9 +59,9 @@ export const MAP_WATER = {
   river:
     "M 365.2 215.0 L 475.4 215.0 L 545.0 157.0 L 597.2 157.0 L 632.0 209.2 L 666.8 273.0 L 846.6 273.0 L 893.0 331.0 L 1096.0 331.0 L 1212.0 354.2 L 1444.0 354.2 L 1536.8 328.1 L 1606.4 371.6 L 1652.8 429.6 L 1676.0 516.6",
   labels: [
-    { text: "태화강", x: 939, y: 336, anchor: "start" },
-    { text: "동해", x: 2036, y: 360, anchor: "start" },
-    { text: "울산만", x: 1763, y: 737, anchor: "middle" },
+    { text: "태화강", en: "Taehwa River", x: 939, y: 336, anchor: "start" },
+    { text: "동해", en: "East Sea", x: 2036, y: 360, anchor: "start" },
+    { text: "울산만", en: "Ulsan Bay", x: 1763, y: 737, anchor: "middle" },
   ] as MapText[],
 };
 
@@ -67,16 +71,16 @@ export const MAP_RAILS: { key: string; d: string; labels: MapText[] }[] = [
     key: "ktx",
     d: "M 226.0 75.8 L 226.0 429.6",
     labels: [
-      { text: "KTX 경부고속선 · 서울 방면", x: 217, y: 92, anchor: "end" },
-      { text: "KTX 경부고속선 · 부산 방면", x: 235, y: 430, anchor: "start" },
+      { text: "KTX 경부고속선 · 서울 방면", en: "KTX Gyeongbu HSR · to Seoul", x: 217, y: 92, anchor: "end" },
+      { text: "KTX 경부고속선 · 부산 방면", en: "KTX Gyeongbu HSR · to Busan", x: 235, y: 430, anchor: "start" },
     ],
   },
   {
     key: "donghae",
     d: "M 1444.0 75.8 L 1444.0 360.0 L 1502.0 418.0 L 1096.0 824.0 L 1049.6 870.4",
     labels: [
-      { text: "동해선 · 포항 방면", x: 1453, y: 92, anchor: "start" },
-      { text: "동해선 · 부산 방면", x: 1041, y: 870, anchor: "end" },
+      { text: "동해선 · 포항 방면", en: "Donghae Line · to Pohang", x: 1453, y: 92, anchor: "start" },
+      { text: "동해선 · 부산 방면", en: "Donghae Line · to Busan", x: 1041, y: 870, anchor: "end" },
     ],
   },
 ];
@@ -90,97 +94,102 @@ export type MapMarker =
 export type MapStation = {
   id: string;
   label: string;
+  /** 정류장 영문명 — EN 표시용 (009 D3) */
+  labelEn: string;
   /** 정차 노선 번호 */
   lines: MapRouteNo[];
   marker: MapMarker;
   /** 태화강역: 정류장 옆 철도 링 (box 마커에 겹침) */
   railRing?: { x1: number; y1: number; x2: number; y2: number };
   rail?: string;
+  railEn?: string;
   note?: string;
+  noteEn?: string;
 };
 
 export const MAP_STATIONS: MapStation[] = [
-  { id: "sammam", label: "삼남", lines: ["513"], marker: { kind: "circle", cx: 110, cy: 244, color: "#D32F2F" } },
+  { id: "sammam", label: "삼남", labelEn: "Samnam", lines: ["513"], marker: { kind: "circle", cx: 110, cy: 244, color: "#D32F2F" } },
   {
-    id: "ulsanstn", label: "울산역", lines: ["513"],
+    id: "ulsanstn", label: "울산역", labelEn: "Ulsan Station", lines: ["513"],
     marker: { kind: "ring-circle", cx: 226, cy: 244, color: "#D32F2F" },
-    rail: "KTX 경부고속선", note: "KTX 경부고속선 울산역과 환승.",
+    rail: "KTX 경부고속선", railEn: "KTX Gyeongbu HSR", note: "KTX 경부고속선 울산역과 환승.", noteEn: "Transfer to KTX Gyeongbu HSR at Ulsan Station.",
   },
   {
-    id: "unist", label: "UNIST", lines: ["513", "753", "713", "743", "1115"],
+    id: "unist", label: "UNIST", labelEn: "UNIST", lines: ["513", "753", "713", "743", "1115"],
     marker: { kind: "box", x1: 342, y1: 115, x2: 342, y2: 141 },
-    note: "513은 울산역·삼남 방면으로, 나머지는 시내로 갑니다.",
+    note: "513은 울산역·삼남 방면으로, 나머지는 시내로 갑니다.", noteEn: "513 heads toward Ulsan Station·Samnam; the others go downtown.",
   },
   {
-    id: "beomseomjung", label: "범서중", lines: ["513", "743"],
+    id: "beomseomjung", label: "범서중", labelEn: "Beomseo MS", lines: ["513", "743"],
     marker: { kind: "box", x1: 691.3, y1: 182.8, x2: 688.7, y2: 189.2 },
-    note: "513·743(10/3~): 현대2차–우미린2차–범서중학교–대리 길.",
+    note: "513·743(10/3~): 현대2차–우미린2차–범서중학교–대리 길.", noteEn: "513·743 (from Oct 3): via Hyundai 2nd–Woomirin 2nd–Beomseo MS–Daeri.",
   },
-  { id: "gulhwa", label: "굴화주공", lines: ["513", "753", "713", "743", "1115"], marker: { kind: "box", x1: 809.2, y1: 286.9, x2: 802.8, y2: 317.1 } },
-  { id: "cityhall", label: "시청", lines: ["513", "1115"], marker: { kind: "box", x1: 1094.4, y1: 418, x2: 1099.2, y2: 418 } },
-  { id: "gongeoptop", label: "공업탑", lines: ["513", "753", "743"], marker: { kind: "box", x1: 1097.6, y1: 534, x2: 1092.8, y2: 530.8 } },
+  { id: "gulhwa", label: "굴화주공", labelEn: "Gulhwa Jugong", lines: ["513", "753", "713", "743", "1115"], marker: { kind: "box", x1: 809.2, y1: 286.9, x2: 802.8, y2: 317.1 } },
+  { id: "cityhall", label: "시청", labelEn: "City Hall", lines: ["513", "1115"], marker: { kind: "box", x1: 1094.4, y1: 418, x2: 1099.2, y2: 418 } },
+  { id: "gongeoptop", label: "공업탑", labelEn: "Gongeoptop", lines: ["513", "753", "743"], marker: { kind: "box", x1: 1097.6, y1: 534, x2: 1092.8, y2: 530.8 } },
   {
-    id: "deokha", label: "덕하", lines: ["513"],
+    id: "deokha", label: "덕하", labelEn: "Deokha", lines: ["513"],
     marker: { kind: "ring-circle", cx: 1096, cy: 824, color: "#D32F2F" },
-    rail: "동해선", note: "동해선 덕하역과 가깝습니다.",
+    rail: "동해선", railEn: "Donghae Line", note: "동해선 덕하역과 가깝습니다.", noteEn: "Near Deokha Station on the Donghae Line.",
   },
   {
-    id: "guyoung", label: "구영", lines: ["753", "713", "1115", "743"],
+    id: "guyoung", label: "구영", labelEn: "Guyeong", lines: ["753", "713", "1115", "743"],
     marker: { kind: "box", x1: 632, y1: 121.5, x2: 632, y2: 134.5 },
     note: "구영리 내 분기 — 713·753·1115: 선바위교–우미린–범서파출소–대리 길 · 513·743(10/3~): 현대2차–우미린2차–범서중학교–대리 길.",
+    noteEn: "Branch inside Guyeong-ri — 713·753·1115: via Seonbawi Bridge–Woomirin–Beomseo police substation–Daeri · 513·743 (from Oct 3): via Hyundai 2nd–Woomirin 2nd–Beomseo MS–Daeri.",
   },
-  { id: "sinbok", label: "신복교차로", lines: ["753", "743"], marker: { kind: "box", x1: 809.2, y1: 360, x2: 802.8, y2: 360 } },
-  { id: "ulsanuniv", label: "울산대학교", lines: ["753", "743"], marker: { kind: "box", x1: 806, y1: 418, x2: 806, y2: 418 } },
-  { id: "sandancam", label: "산단캠", lines: ["753"], marker: { kind: "circle", cx: 864, cy: 708, color: "#7B1FA2" } },
-  { id: "samsan", label: "삼산", lines: ["753", "713", "743", "1115"], marker: { kind: "box", x1: 1328, y1: 427.8, x2: 1328, y2: 411.5 } },
+  { id: "sinbok", label: "신복교차로", labelEn: "Sinbok Intersection", lines: ["753", "743"], marker: { kind: "box", x1: 809.2, y1: 360, x2: 802.8, y2: 360 } },
+  { id: "ulsanuniv", label: "울산대학교", labelEn: "Univ. of Ulsan", lines: ["753", "743"], marker: { kind: "box", x1: 806, y1: 418, x2: 806, y2: 418 } },
+  { id: "sandancam", label: "산단캠", labelEn: "Sandan Campus", lines: ["753"], marker: { kind: "circle", cx: 864, cy: 708, color: "#7B1FA2" } },
+  { id: "samsan", label: "삼산", labelEn: "Samsan", lines: ["753", "713", "743", "1115"], marker: { kind: "box", x1: 1328, y1: 427.8, x2: 1328, y2: 411.5 } },
   {
-    id: "taehwagangstn", label: "태화강역", lines: ["753", "713", "743"],
+    id: "taehwagangstn", label: "태화강역", labelEn: "Taehwagang Stn.", lines: ["753", "713", "743"],
     marker: { kind: "box", x1: 1499.3, y1: 411.5, x2: 1504.7, y2: 424.5 },
     railRing: { x1: 1499.3, y1: 411.5, x2: 1504.7, y2: 424.5 },
-    rail: "동해선", note: "동해선 태화강역과 환승. 1115는 이 정류소에 서지 않고 역 앞 태화강역광장에 섭니다.",
+    rail: "동해선", railEn: "Donghae Line", note: "동해선 태화강역과 환승. 1115는 이 정류소에 서지 않고 역 앞 태화강역광장에 섭니다.", noteEn: "Transfer to the Donghae Line at Taehwagang Station. 1115 skips this stop and uses Taehwagang Station Plaza in front of the station.",
   },
-  { id: "myeongchon", label: "명촌", lines: ["753", "713", "743"], marker: { kind: "box", x1: 1624.5, y1: 244, x2: 1611.5, y2: 244 } },
-  { id: "cheonsang", label: "천상", lines: ["713", "743", "1115"], marker: { kind: "box", x1: 574, y1: 176.8, x2: 580.5, y2: 192.5 } },
-  { id: "taehwaru", label: "태화루", lines: ["713", "1115"], marker: { kind: "box", x1: 1038, y1: 300.4, x2: 1041.2, y2: 305.2 } },
-  { id: "seongnamdong", label: "성남동", lines: ["713"], marker: { kind: "circle", cx: 1154, cy: 302, color: "#388E3C" } },
-  { id: "beobwon", label: "법원", lines: ["743"], marker: { kind: "circle", cx: 922, cy: 534, color: "#1976D2" } },
+  { id: "myeongchon", label: "명촌", labelEn: "Myeongchon", lines: ["753", "713", "743"], marker: { kind: "box", x1: 1624.5, y1: 244, x2: 1611.5, y2: 244 } },
+  { id: "cheonsang", label: "천상", labelEn: "Cheonsang", lines: ["713", "743", "1115"], marker: { kind: "box", x1: 574, y1: 176.8, x2: 580.5, y2: 192.5 } },
+  { id: "taehwaru", label: "태화루", labelEn: "Taehwaru", lines: ["713", "1115"], marker: { kind: "box", x1: 1038, y1: 300.4, x2: 1041.2, y2: 305.2 } },
+  { id: "seongnamdong", label: "성남동", labelEn: "Seongnam-dong", lines: ["713"], marker: { kind: "circle", cx: 1154, cy: 302, color: "#388E3C" } },
+  { id: "beobwon", label: "법원", labelEn: "Courthouse", lines: ["743"], marker: { kind: "circle", cx: 922, cy: 534, color: "#1976D2" } },
   {
-    id: "thstnplaza", label: "태화강역광장", lines: ["1115"],
+    id: "thstnplaza", label: "태화강역광장", labelEn: "Taehwagang Stn. Plaza", lines: ["1115"],
     marker: { kind: "circle", cx: 1502, cy: 360, color: "#F57C00" },
-    note: "1115 전용. 713·743·753의 태화강역(1번 정류소)과 다른 정류장입니다.",
+    note: "1115 전용. 713·743·753의 태화강역(1번 정류소)과 다른 정류장입니다.", noteEn: "1115 only. Different from the Taehwagang Station stop (stop No. 1) served by 713·743·753.",
   },
-  { id: "nammok", label: "남목", lines: ["1115"], marker: { kind: "circle", cx: 1850, cy: 418, color: "#F57C00" } },
-  { id: "hyundaihospital", label: "현대중공업·울산대학병원", lines: ["1115"], marker: { kind: "circle", cx: 1908, cy: 476, color: "#F57C00" } },
-  { id: "ilsanbeach", label: "일산해수욕장", lines: ["1115"], marker: { kind: "circle", cx: 1908, cy: 708, color: "#F57C00" } },
-  { id: "kkotbawi", label: "꽃바위", lines: ["1115"], marker: { kind: "circle", cx: 1850, cy: 766, color: "#F57C00" } },
+  { id: "nammok", label: "남목", labelEn: "Nammok", lines: ["1115"], marker: { kind: "circle", cx: 1850, cy: 418, color: "#F57C00" } },
+  { id: "hyundaihospital", label: "현대중공업·울산대학병원", labelEn: "Hyundai Heavy Ind.·Ulsan Univ. Hospital", lines: ["1115"], marker: { kind: "circle", cx: 1908, cy: 476, color: "#F57C00" } },
+  { id: "ilsanbeach", label: "일산해수욕장", labelEn: "Ilsan Beach", lines: ["1115"], marker: { kind: "circle", cx: 1908, cy: 708, color: "#F57C00" } },
+  { id: "kkotbawi", label: "꽃바위", labelEn: "Kkotbawi", lines: ["1115"], marker: { kind: "circle", cx: 1850, cy: 766, color: "#F57C00" } },
 ];
 
 /** 정류장 라벨 좌표 — station id와 짝 */
 export const MAP_LABELS: (MapText & { id: string })[] = [
-  { id: "sammam", text: "삼남", x: 110, y: 276, anchor: "middle" },
-  { id: "ulsanstn", text: "울산역", x: 248, y: 282, anchor: "start" },
+  { id: "sammam", text: "삼남", en: "Samnam", x: 110, y: 276, anchor: "middle" },
+  { id: "ulsanstn", text: "울산역", en: "Ulsan Station", x: 248, y: 282, anchor: "start" },
   { id: "unist", text: "UNIST", x: 345.2, y: 173, anchor: "middle" },
-  { id: "beomseomjung", text: "범서중", x: 690, y: 221.2, anchor: "middle" },
-  { id: "gulhwa", text: "굴화주공", x: 786.8, y: 309, anchor: "end" },
-  { id: "cityhall", text: "시청", x: 1078.4, y: 425, anchor: "end" },
-  { id: "gongeoptop", text: "공업탑", x: 1076.8, y: 567.6, anchor: "end" },
-  { id: "deokha", text: "덕하", x: 1074, y: 831, anchor: "end" },
-  { id: "guyoung", text: "구영", x: 632, y: 105.5, anchor: "middle" },
-  { id: "sinbok", text: "신복교차로", x: 786.8, y: 367, anchor: "end" },
-  { id: "ulsanuniv", text: "울산대학교", x: 790, y: 425, anchor: "end" },
-  { id: "sandancam", text: "산단캠", x: 864, y: 740, anchor: "middle" },
-  { id: "samsan", text: "삼산", x: 1328, y: 459.8, anchor: "middle" },
-  { id: "taehwagangstn", text: "태화강역", x: 1502, y: 462.5, anchor: "middle" },
-  { id: "myeongchon", text: "명촌", x: 1618, y: 228, anchor: "middle" },
-  { id: "cheonsang", text: "천상", x: 551.5, y: 224.5, anchor: "end" },
-  { id: "taehwaru", text: "태화루", x: 1039.6, y: 284.4, anchor: "middle" },
-  { id: "seongnamdong", text: "성남동", x: 1154, y: 286, anchor: "middle" },
-  { id: "beobwon", text: "법원", x: 922, y: 566, anchor: "middle" },
-  { id: "thstnplaza", text: "태화강역광장", x: 1502, y: 344, anchor: "middle" },
-  { id: "nammok", text: "남목", x: 1850, y: 402, anchor: "middle" },
-  { id: "hyundaihospital", text: "현대중공업·울산대학병원", x: 1924, y: 472, anchor: "start", lines: ["현대중공업", "울산대학병원"] },
-  { id: "ilsanbeach", text: "일산해수욕장", x: 1924, y: 715, anchor: "start" },
-  { id: "kkotbawi", text: "꽃바위", x: 1850, y: 798, anchor: "middle" },
+  { id: "beomseomjung", text: "범서중", en: "Beomseo MS", x: 690, y: 221.2, anchor: "middle" },
+  { id: "gulhwa", text: "굴화주공", en: "Gulhwa Jugong", x: 786.8, y: 309, anchor: "end" },
+  { id: "cityhall", text: "시청", en: "City Hall", x: 1078.4, y: 425, anchor: "end" },
+  { id: "gongeoptop", text: "공업탑", en: "Gongeoptop", x: 1076.8, y: 567.6, anchor: "end" },
+  { id: "deokha", text: "덕하", en: "Deokha", x: 1074, y: 831, anchor: "end" },
+  { id: "guyoung", text: "구영", en: "Guyeong", x: 632, y: 105.5, anchor: "middle" },
+  { id: "sinbok", text: "신복교차로", en: "Sinbok Intersection", x: 786.8, y: 367, anchor: "end" },
+  { id: "ulsanuniv", text: "울산대학교", en: "Univ. of Ulsan", x: 790, y: 425, anchor: "end" },
+  { id: "sandancam", text: "산단캠", en: "Sandan Campus", x: 864, y: 740, anchor: "middle" },
+  { id: "samsan", text: "삼산", en: "Samsan", x: 1328, y: 459.8, anchor: "middle" },
+  { id: "taehwagangstn", text: "태화강역", en: "Taehwagang Stn.", x: 1502, y: 462.5, anchor: "middle" },
+  { id: "myeongchon", text: "명촌", en: "Myeongchon", x: 1618, y: 228, anchor: "middle" },
+  { id: "cheonsang", text: "천상", en: "Cheonsang", x: 551.5, y: 224.5, anchor: "end" },
+  { id: "taehwaru", text: "태화루", en: "Taehwaru", x: 1039.6, y: 284.4, anchor: "middle" },
+  { id: "seongnamdong", text: "성남동", en: "Seongnam-dong", x: 1154, y: 286, anchor: "middle" },
+  { id: "beobwon", text: "법원", en: "Courthouse", x: 922, y: 566, anchor: "middle" },
+  { id: "thstnplaza", text: "태화강역광장", en: "Taehwagang Stn. Plaza", x: 1502, y: 344, anchor: "middle" },
+  { id: "nammok", text: "남목", en: "Nammok", x: 1850, y: 402, anchor: "middle" },
+  { id: "hyundaihospital", text: "현대중공업·울산대학병원", x: 1924, y: 472, anchor: "start", lines: ["현대중공업", "울산대학병원"], linesEn: ["Hyundai Heavy Ind.", "Ulsan Univ. Hospital"] },
+  { id: "ilsanbeach", text: "일산해수욕장", en: "Ilsan Beach", x: 1924, y: 715, anchor: "start" },
+  { id: "kkotbawi", text: "꽃바위", en: "Kkotbawi", x: 1850, y: 798, anchor: "middle" },
 ];
 
 /** 지도 안 노선 pill (클릭 → 그 노선만 보기) */
@@ -199,69 +208,69 @@ export const MAP_PILLS: { no: MapRouteNo; x: number; y: number; w: number }[] = 
 
 /** 목록 보기 — 노선별 전체 정류장 체인 (구앱 목록 보기 + routes.json viaKo 대조 정리,
  *  2026-10-03 개편 반영. 정적 큐레이션 데이터 — 출처 주석 필수, 헌법 제3조 1항 예외 성격) */
-export type ChainStop = { text: string; unist?: boolean; branch?: boolean };
+export type ChainStop = { text: string; textEn: string; unist?: boolean; branch?: boolean };
 
 export const ROUTE_LIST_CHAINS: Record<MapRouteNo, ChainStop[]> = {
   "513": [
-    { text: "삼남" },
-    { text: "울산역 (KTX)" },
-    { text: "UNIST", unist: true },
-    { text: "구영리 (범서중학교)", branch: true },
-    { text: "굴화주공" },
-    { text: "시청" },
-    { text: "공업탑" },
-    { text: "덕하" },
+    { text: "삼남", textEn: "Samnam" },
+    { text: "울산역 (KTX)", textEn: "Ulsan Station (KTX)" },
+    { text: "UNIST", textEn: "UNIST", unist: true },
+    { text: "구영리 (범서중학교)", textEn: "Guyeong-ri (Beomseo MS)", branch: true },
+    { text: "굴화주공", textEn: "Gulhwa Jugong" },
+    { text: "시청", textEn: "City Hall" },
+    { text: "공업탑", textEn: "Gongeoptop" },
+    { text: "덕하", textEn: "Deokha" },
   ],
   "713": [
-    { text: "UNIST", unist: true },
-    { text: "천상" },
-    { text: "구영리 (선바위·우미린)", branch: true },
-    { text: "굴화주공" },
-    { text: "태화루 (국가정원)" },
-    { text: "성남동" },
-    { text: "삼산" },
-    { text: "태화강역 (동해선)" },
-    { text: "명촌" },
+    { text: "UNIST", textEn: "UNIST", unist: true },
+    { text: "천상", textEn: "Cheonsang" },
+    { text: "구영리 (선바위·우미린)", textEn: "Guyeong-ri (Seonbawi·Woomirin)", branch: true },
+    { text: "굴화주공", textEn: "Gulhwa Jugong" },
+    { text: "태화루 (국가정원)", textEn: "Taehwaru (National Garden)" },
+    { text: "성남동", textEn: "Seongnam-dong" },
+    { text: "삼산", textEn: "Samsan" },
+    { text: "태화강역 (동해선)", textEn: "Taehwagang Station (Donghae Line)" },
+    { text: "명촌", textEn: "Myeongchon" },
   ],
   "743": [
-    { text: "UNIST", unist: true },
-    { text: "천상" },
-    { text: "구영리 (범서중학교)", branch: true },
-    { text: "굴화주공" },
-    { text: "신복교차로" },
-    { text: "울산대학교" },
-    { text: "법원" },
-    { text: "공업탑" },
-    { text: "삼산" },
-    { text: "태화강역 (동해선)" },
-    { text: "명촌" },
+    { text: "UNIST", textEn: "UNIST", unist: true },
+    { text: "천상", textEn: "Cheonsang" },
+    { text: "구영리 (범서중학교)", textEn: "Guyeong-ri (Beomseo MS)", branch: true },
+    { text: "굴화주공", textEn: "Gulhwa Jugong" },
+    { text: "신복교차로", textEn: "Sinbok Intersection" },
+    { text: "울산대학교", textEn: "Univ. of Ulsan" },
+    { text: "법원", textEn: "Courthouse" },
+    { text: "공업탑", textEn: "Gongeoptop" },
+    { text: "삼산", textEn: "Samsan" },
+    { text: "태화강역 (동해선)", textEn: "Taehwagang Station (Donghae Line)" },
+    { text: "명촌", textEn: "Myeongchon" },
   ],
   "753": [
-    { text: "UNIST", unist: true },
-    { text: "구영리 (선바위·우미린)", branch: true },
-    { text: "굴화주공" },
-    { text: "신복교차로" },
-    { text: "울산대학교" },
-    { text: "산단캠 (산학융합)" },
-    { text: "공업탑" },
-    { text: "삼산" },
-    { text: "태화강역 (동해선)" },
-    { text: "명촌" },
+    { text: "UNIST", textEn: "UNIST", unist: true },
+    { text: "구영리 (선바위·우미린)", textEn: "Guyeong-ri (Seonbawi·Woomirin)", branch: true },
+    { text: "굴화주공", textEn: "Gulhwa Jugong" },
+    { text: "신복교차로", textEn: "Sinbok Intersection" },
+    { text: "울산대학교", textEn: "Univ. of Ulsan" },
+    { text: "산단캠 (산학융합)", textEn: "Sandan Campus (Industry–Academia)" },
+    { text: "공업탑", textEn: "Gongeoptop" },
+    { text: "삼산", textEn: "Samsan" },
+    { text: "태화강역 (동해선)", textEn: "Taehwagang Station (Donghae Line)" },
+    { text: "명촌", textEn: "Myeongchon" },
   ],
   "1115": [
-    { text: "UNIST", unist: true },
-    { text: "천상" },
-    { text: "구영리 (선바위·우미린)", branch: true },
-    { text: "굴화주공" },
-    { text: "태화루 (국가정원)" },
-    { text: "시청" },
-    { text: "삼산" },
-    { text: "태화강역광장 (역 정류소 미정차)" },
-    { text: "명촌" },
-    { text: "아산로 (태화강변)" },
-    { text: "남목" },
-    { text: "현대중공업·울산대학병원" },
-    { text: "일산해수욕장" },
-    { text: "꽃바위" },
+    { text: "UNIST", textEn: "UNIST", unist: true },
+    { text: "천상", textEn: "Cheonsang" },
+    { text: "구영리 (선바위·우미린)", textEn: "Guyeong-ri (Seonbawi·Woomirin)", branch: true },
+    { text: "굴화주공", textEn: "Gulhwa Jugong" },
+    { text: "태화루 (국가정원)", textEn: "Taehwaru (National Garden)" },
+    { text: "시청", textEn: "City Hall" },
+    { text: "삼산", textEn: "Samsan" },
+    { text: "태화강역광장 (역 정류소 미정차)", textEn: "Taehwagang Stn. Plaza (no stop at the station)" },
+    { text: "명촌", textEn: "Myeongchon" },
+    { text: "아산로 (태화강변)", textEn: "Asan-ro (Taehwa riverside)" },
+    { text: "남목", textEn: "Nammok" },
+    { text: "현대중공업·울산대학병원", textEn: "Hyundai Heavy Ind.·Ulsan Univ. Hospital" },
+    { text: "일산해수욕장", textEn: "Ilsan Beach" },
+    { text: "꽃바위", textEn: "Kkotbawi" },
   ],
 };

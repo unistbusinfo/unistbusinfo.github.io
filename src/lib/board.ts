@@ -11,6 +11,54 @@ import { formatHm, minutesSince, parseHm } from "./kst";
 /** live.json 신선도 판정 — fetchedAt 기준 30분 (헌법 제3조 2항) */
 export const LIVE_STALE_MINUTES = 30;
 
+/**
+ * 위치명 영문 사전 — 기점·알려진 정류장 (009 D1).
+ * ITS 데이터에 영문명이 없어 UI 계층 사전으로 번역한다. 미지 이름은 한국어
+ * 그대로 폴백한다 (fail-soft — ViaChain 분리 실패 시와 같은 원칙).
+ * 로마자는 국립국어원 표기법보다 관용 표기를 우선했다.
+ */
+const POSITION_EN: Record<string, string> = {
+  // 기점 (routes.json originKo — crawl-static.ts 고정값)
+  "덕하공영차고지": "Deokha Garage",
+  "삼남신화": "Samnamsinhwa",
+  "울산과학기술원(기점)": "UNIST (origin)",
+  // 캠퍼스 정류장 (stops.json)
+  "울산과학기술원입구": "UNIST Entrance",
+  "울산과학기술원정문": "UNIST Main Gate",
+  "울산과학기술원": "UNIST",
+  // 노선도 정류장 (routeMapData.ts MAP_STATIONS)
+  "삼남": "Samnam",
+  "울산역": "Ulsan Station",
+  "범서중": "Beomseo MS",
+  "굴화주공": "Gulhwa Jugong",
+  "시청": "City Hall",
+  "공업탑": "Gongeoptop",
+  "덕하": "Deokha",
+  "구영": "Guyeong",
+  "구영리": "Guyeong-ri",
+  "신복교차로": "Sinbok Intersection",
+  "울산대학교": "Univ. of Ulsan",
+  "산단캠": "Sandan Campus",
+  "삼산": "Samsan",
+  "태화강역": "Taehwagang Station",
+  "명촌": "Myeongchon",
+  "천상": "Cheonsang",
+  "태화루": "Taehwaru",
+  "성남동": "Seongnam-dong",
+  "법원": "Courthouse",
+  "태화강역광장": "Taehwagang Station Plaza",
+  "남목": "Nammok",
+  "현대중공업·울산대학병원": "Hyundai Heavy Ind.·Ulsan Univ. Hospital",
+  "일산해수욕장": "Ilsan Beach",
+  "꽃바위": "Kkotbawi",
+};
+
+/** 위치명 영문 변환 — 사전에 없으면 null (호출부가 한국어 폴백) (009 D1) */
+export function positionEn(positionKo: string | null): string | null {
+  if (positionKo === null) return null;
+  return POSITION_EN[positionKo] ?? null;
+}
+
 export function liveFreshness(
   live: LiveFile | null | undefined,
   now: Date = new Date(),
@@ -46,6 +94,8 @@ export type BoardRow = {
   status: "origin-wait" | "approaching" | "estimate" | "scheduled";
   /** 현재 위치 또는 기점명 (없으면 null) */
   positionKo: string | null;
+  /** 현재 위치 영문명 — POSITION_EN 미일치 시 null, UI는 한국어 폴백 (009 D2) */
+  positionEn: string | null;
   /** live 기반이면 "live", 시간표 기반이면 "timetable" */
   source: "live" | "timetable";
   /** UNIST 경유 여부 — 513 행의 표시 시각이 UNIST 도착 예상임을 UI가 판단할 때 사용 (004 D6) */
@@ -208,6 +258,7 @@ function timetableRowsFor(
       // 기점 노선은 지연이 사실상 없어 시간표=실제 출발 (004 D8), 513은 소요 추정이 든 도착 예상
       status: route.kind === "through" ? "estimate" : "scheduled",
       positionKo: route.originKo,
+      positionEn: positionEn(route.originKo),
       source: "timetable",
       routeKind: route.kind,
       order: route.order,
@@ -246,13 +297,16 @@ function liveRow(
       ...base,
       status: "approaching",
       positionKo: arr.positionKo ?? null,
+      positionEn: positionEn(arr.positionKo ?? null),
     };
   }
+  const positionKo = arr.positionKo ?? route.originKo;
   return {
     key: `lv-${route.routeId}-${idx}-${arr.originDeparture}`,
     ...base,
     status: "origin-wait",
-    positionKo: arr.positionKo ?? route.originKo,
+    positionKo,
+    positionEn: positionEn(positionKo),
   };
 }
 

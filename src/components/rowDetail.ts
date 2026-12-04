@@ -8,7 +8,9 @@ type Translate = (key: StringKey, params?: Record<string, string | number>) => s
  * 출처(실시간/시간표)는 SourceBadge가 담당하므로 여기서 중복 출력하지 않는다 (004 P5).
  */
 export function rowDetail(row: BoardRow, lang: Lang, t: Translate): string {
-  const position = row.positionKo ?? "";
+  // EN은 사전 일치 시 영문 위치명, 미일치 시 한국어 폴백 (009 D2)
+  const position =
+    lang === "en" ? (row.positionEn ?? row.positionKo ?? "") : (row.positionKo ?? "");
   // 513 행의 표시 시각은 UNIST 도착 예상 — 기점대기·시간표 행에 한해 명시한다 (004 D6)
   const estSuffix =
     row.routeKind === "through" && (row.status === "origin-wait" || row.status === "estimate")

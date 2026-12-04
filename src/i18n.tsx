@@ -62,6 +62,10 @@ const STRINGS = {
     "map.filter.all": "전체",
     "map.panel.hint": "정류장을 누르면 여기에 정보가 나옵니다.",
     "map.serves": "정차 노선",
+    "map.svg.aria": "버스 노선도 (실제 위치를 참고한 개략도)",
+    "map.station.aria": "{name} 정류장 — {lines}번",
+    "map.pill.aria": "{no}번 노선만 보기",
+    "map.svg.credit": "실제 위치를 참고한 개략도 · 거리는 정확하지 않음",
     "map.list.note":
       "UNIST는 해당 노선의 UNIST(기점) 정류장입니다. ‡ 는 구영리 내 분기 경로 — 743은 범서중학교 길, 713·753·1115는 선바위·우미린 길입니다.",
   },
@@ -111,6 +115,10 @@ const STRINGS = {
     "map.filter.all": "All",
     "map.panel.hint": "Tap a stop to see its details here.",
     "map.serves": "Served by",
+    "map.svg.aria": "Bus route map (schematic, approximate locations)",
+    "map.station.aria": "{name} stop — route {lines}",
+    "map.pill.aria": "Show route {no} only",
+    "map.svg.credit": "Schematic based on real locations · distances not to scale",
     "map.list.note":
       "UNIST is each route's origin stop at UNIST. ‡ marks the Guyeong-ri branch split — 743 takes the Beomseo Middle School path, 713·753·1115 take the Seonbawi·Woomirin path.",
   },

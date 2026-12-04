@@ -95,7 +95,10 @@ export function MapPage() {
           <div className="route-map-panel mt-3 rounded-xl border border-border bg-card p-4 text-sm" aria-live="polite">
             {selected ? (
               <>
-                <p className="font-bold">{selected.label}</p>
+                {/* EN은 영문명 우선, 미수록 시 한국어 폴백 (009 D4) */}
+                <p className="font-bold">
+                  {lang === "en" ? (selected.labelEn ?? selected.label) : selected.label}
+                </p>
                 <p className="mt-1 flex flex-wrap items-center gap-1.5">
                   <span className="text-xs text-muted-foreground">{t("map.serves")}</span>
                   {selected.lines.map((no) => (
@@ -105,9 +108,15 @@ export function MapPage() {
                   ))}
                 </p>
                 {selected.rail && (
-                  <p className="mt-1 text-xs text-muted-foreground">🚉 {selected.rail}</p>
+                  <p className="mt-1 text-xs text-muted-foreground">
+                    🚉 {lang === "en" ? (selected.railEn ?? selected.rail) : selected.rail}
+                  </p>
                 )}
-                {selected.note && <p className="mt-1 text-xs text-muted-foreground">{selected.note}</p>}
+                {selected.note && (
+                  <p className="mt-1 text-xs text-muted-foreground">
+                    {lang === "en" ? (selected.noteEn ?? selected.note) : selected.note}
+                  </p>
+                )}
               </>
             ) : (
               <p className="text-muted-foreground">{t("map.panel.hint")}</p>
@@ -139,7 +148,8 @@ export function MapPage() {
                       }
                     >
                       {stop.branch && <span aria-hidden className="mr-1 text-muted-foreground/70">‡</span>}
-                      {stop.text}
+                      {/* key는 한국어 text로 고정, 표기만 언어별 (009 D4) */}
+                      {lang === "en" ? (stop.textEn || stop.text) : stop.text}
                     </li>
                   ))}
                 </ol>
