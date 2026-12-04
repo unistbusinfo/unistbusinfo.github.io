@@ -21,7 +21,15 @@ export function liveFreshness(
   return { fresh: age <= LIVE_STALE_MINUTES, ageMin: age };
 }
 
-/** 게시판 1행 — 테이블·split-flap 양쪽 뷰가 공유한다 */
+/** 라이브 스냅샷 나이 (초) — fetchedAt 파싱 실패·미래 시각은 0으로 간주 (004 D3) */
+export function liveAgeSec(live: LiveFile | null | undefined, nowMs: number): number {
+  if (!live?.fetchedAt) return 0;
+  const t = Date.parse(live.fetchedAt);
+  if (Number.isNaN(t)) return 0;
+  return Math.max(0, Math.round((nowMs - t) / 1000));
+}
+
+/** 게시판 1행 — 테이블·카드 양쪽 뷰가 공유한다 */
 export type BoardRow = {
   key: string;
   routeId: string;
@@ -34,17 +42,27 @@ export type BoardRow = {
   timeText: string;
   /** 지금부터 해당 표시 시각까지의 분 (과거면 음수) */
   deltaMin: number;
-  /** 행 상태 — 표시 배지·현재 위치 문구 결정 */
+  /** 행 상태 — 표시 배지·상세 문구 결정 */
   status: "origin-wait" | "approaching" | "estimate" | "scheduled";
   /** 현재 위치 또는 기점명 (없으면 null) */
   positionKo: string | null;
   /** live 기반이면 "live", 시간표 기반이면 "timetable" */
   source: "live" | "timetable";
+  /** UNIST 경유 여부 — 513 행의 표시 시각이 UNIST 도착 예상임을 UI가 판단할 때 사용 (004 D6) */
+  routeKind: RouteInfo["kind"];
+  /** 노선 고정 순번 — 같은 deltaMin 행의 정렬 타이브레이크 */
+  order: number;
   viaKo: string;
   viaEn: string;
 };
 
-const JUST_LEFT_GRACE_MIN = 2; // 표시 시각이 이 만큼 지난 행은 목록에서 제거
+const JUST_LEFT_GRACE_MIN = 2; // 표시 시각이 이 만큼 지난 행은 목록에서 제거 (라이브 포함 — 004 D2)
+/** origin 라이브↔시간표 같은 차 매칭 창 (분) — ITS 기점출발예정은 시간표와 거의 일치 (004 D4) */
+const DEDUP_WINDOW_ORIGIN_MIN = 2;
+/** 513 도착예상 오차 흡수 창 (분) — travel-estimates 보정 오차 (004 D4) */
+const DEDUP_WINDOW_THROUGH_MIN = 10;
+/** approaching 나이 보정 후 이만큼 과거(초)면 제거 (004 D3) */
+const APPROACHING_PAST_GRACE_SEC = 120;
 
 type BuildInput = {
   routes: RouteInfo[];
@@ -55,38 +73,108 @@ type BuildInput = {
   dayType: DayType;
   /** 현재 KST 자정부터의 분 */
   nowMinutes: number;
+  /** 현재 시각 (ms) — 스냅샷 나이 보정·테스트 주입. useClock().now.getTime() (004 D3) */
+  nowMs: number;
+};
+
+/** 라이브 도착 1건의 유효 표시 정보 — 컷오프·나이 보정 통과분 */
+type LiveEntry = {
+  arr: LiveArrival;
+  /** UNIST 기준 표시 분 (origin-wait: 기점출발(+513 travel) / approaching: now + 유효 대기) */
+  displayMin: number;
+  /** 기점 출발 예정 분 (origin-wait만) — 시간표 매칭용 */
+  originDepMin?: number;
 };
 
 /**
- * 출발 게시판 행 구성 (REQ-BOARD-1·2).
- * - live가 fresh하면 노선별로 operating 라이브 행을 우선하고, 관측 부재(운행종료·미관측)
- *   노선은 시간표 폴백으로 채운다 (하이브리드)
- * - stale/부재면 시간표 기반 폴백 (513은 기점 출발 + 소요 추정 → UNIST 도착 예상)
- * - 표시 시각이 now - 2분보다 과거인 행은 제거한다
- * - 표시 시각 오름차순 정렬
+ * 출발 행 구성 (REQ-BOARD-5·6 — 004 개정).
+ * - 라이브 행을 우선하고, 시간표 행은 라이브 유무와 무관하게 생성해 같은 차 중복만 제거한다 (D1)
+ *   → 남는 출발은 시간표로 채워 게시판 10행·카드 3출발을 구성한다
+ * - 모든 행에 2분 그레이스 컷오프를 적용한다 — 라이브도 지난 버스는 제거 (D2)
+ * - approaching은 스냅샷 나이(fetchedAt 대비)만큼 remainSec을 차감한다 (D3)
+ * - 표시 시각 오름차순, 동률은 노선 순번 → 시각 → key
  */
 export function buildBoardRows(input: BuildInput): BoardRow[] {
   const rows: BoardRow[] = [];
   const cutoff = input.nowMinutes - JUST_LEFT_GRACE_MIN;
+  const ageSec = liveAgeSec(input.live, input.nowMs);
 
   for (const route of input.routes) {
-    let liveRowOrNull: BoardRow | null = null;
-    if (input.liveFresh && input.live) {
-      // 기점 40233 → 기점 4노선, 본관 40234 → 513 양방면
-      const stopId = route.kind === "origin" ? "40233" : "40234";
-      const arrivals = input.live.arrivals[stopId] ?? [];
-      const arr = arrivals.find((a) => a.routeId === route.routeId && a.state !== "end-of-service");
-      liveRowOrNull = arr ? liveRow(route, arr, input.travel, input.nowMinutes) : null;
-    }
-    if (liveRowOrNull) {
-      rows.push(liveRowOrNull);
-    } else {
-      rows.push(...timetableRowsFor(route, input, cutoff));
-    }
+    const liveEntries =
+      input.liveFresh && input.live
+        ? liveEntriesFor(route, input.live, input.travel, input.nowMinutes, cutoff, ageSec)
+        : [];
+    rows.push(...dedupedTimetableRows(route, input, cutoff, liveEntries));
+    rows.push(...liveEntries.map((entry, idx) => liveRow(route, entry, idx, input.nowMinutes)));
   }
 
-  rows.sort((a, b) => a.deltaMin - b.deltaMin);
+  rows.sort(
+    (a, b) =>
+      a.deltaMin - b.deltaMin ||
+      a.order - b.order ||
+      a.timeText.localeCompare(b.timeText) ||
+      a.key.localeCompare(b.key),
+  );
   return rows;
+}
+
+/** 한 노선의 유효 라이브 엔트리 — 컷오프·나이 보정 통과분 (004 REQ-BOARD-6) */
+function liveEntriesFor(
+  route: RouteInfo,
+  live: LiveFile,
+  travel: TravelEstimatesFile | null,
+  nowMinutes: number,
+  cutoff: number,
+  ageSec: number,
+): LiveEntry[] {
+  // 기점 40233 → 기점 4노선, 본관 40234 → 513 양방면
+  const stopId = route.kind === "origin" ? "40233" : "40234";
+  const travelMin =
+    route.kind === "through" ? (travel?.estimates[route.routeId]?.minutes ?? 0) : 0;
+  const entries: LiveEntry[] = [];
+  for (const arr of live.arrivals[stopId] ?? []) {
+    if (arr.routeId !== route.routeId || arr.state === "end-of-service") continue;
+    if (arr.state === "origin-wait" && arr.originDeparture) {
+      const dep = parseHm(padHm(arr.originDeparture));
+      if (dep === null) continue;
+      const displayMin = dep + travelMin;
+      // 지난 버스는 라이브라도 제거한다 — 11:27에 11:15 버스 노출 문제 (004 D2)
+      if (displayMin < cutoff) continue;
+      entries.push({ arr, displayMin, originDepMin: dep });
+    } else if (arr.state === "approaching" && typeof arr.remainSec === "number") {
+      // remainSec은 스냅샷 시각 기준 예측 — 경과 시간을 차감해 "지금" 기준으로 보정 (004 D3)
+      const effSec = arr.remainSec - ageSec;
+      if (effSec < -APPROACHING_PAST_GRACE_SEC) continue;
+      const waitMin = Math.max(0, Math.round(effSec / 60));
+      entries.push({ arr, displayMin: nowMinutes + waitMin });
+    }
+  }
+  return entries;
+}
+
+/** 시간표 행 중 라이브 엔트리와 같은 차인 것을 제외해 반환 (004 REQ-BOARD-5) */
+function dedupedTimetableRows(
+  route: RouteInfo,
+  input: BuildInput,
+  cutoff: number,
+  liveEntries: LiveEntry[],
+): BoardRow[] {
+  const rows = timetableRowsFor(route, input, cutoff);
+  if (liveEntries.length === 0) return rows;
+  return rows.filter((row) => {
+    const displayMin = parseHm(row.timeText);
+    if (displayMin === null) return true;
+    if (route.kind === "origin") {
+      // 기점 노선: 라이브 기점출발예정 ±2분의 시간표 출발은 같은 차
+      return !liveEntries.some(
+        (e) =>
+          e.originDepMin !== undefined &&
+          Math.abs(displayMin - e.originDepMin) <= DEDUP_WINDOW_ORIGIN_MIN,
+      );
+    }
+    // 513: 도착예상이 라이브 도착예상 +10분 이내면 같은/앞선 차로 간주
+    return !liveEntries.some((e) => displayMin <= e.displayMin + DEDUP_WINDOW_THROUGH_MIN);
+  });
 }
 
 /** 한 노선의 시간표 기반 남은 출발 행들 (513은 UNIST 도착 예상 시각으로 변환) */
@@ -106,7 +194,7 @@ function timetableRowsFor(
     if (depMin === null || depMin < cutoff) continue;
     const travelMin =
       route.kind === "through" ? (input.travel?.estimates[route.routeId]?.minutes ?? 0) : 0;
-    const unistMin = depMin + travelMin;
+    const displayMin = depMin + travelMin;
     rows.push({
       key: `tt-${route.routeId}-${time}`,
       routeId: route.routeId,
@@ -115,11 +203,14 @@ function timetableRowsFor(
       boardKo: route.boardKo,
       boardEn: route.boardEn,
       // 513(경유): 학생이 관심 있는 UNIST 도착 예상을 표시 / 기점 노선: UNIST 출발 시각
-      timeText: formatHm(route.kind === "through" ? unistMin : depMin),
-      deltaMin: (route.kind === "through" ? unistMin : depMin) - input.nowMinutes,
-      status: "estimate",
+      timeText: formatHm(displayMin),
+      deltaMin: displayMin - input.nowMinutes,
+      // 기점 노선은 지연이 사실상 없어 시간표=실제 출발 (004 D8), 513은 소요 추정이 든 도착 예상
+      status: route.kind === "through" ? "estimate" : "scheduled",
       positionKo: route.originKo,
       source: "timetable",
+      routeKind: route.kind,
+      order: route.order,
       viaKo: route.viaKo,
       viaEn: route.viaEn,
     });
@@ -127,54 +218,42 @@ function timetableRowsFor(
   return rows;
 }
 
-/** 라이브 도착 1건 → 게시판 행 */
+/** 라이브 엔트리 → 게시판 행 */
 function liveRow(
   route: RouteInfo,
-  arr: LiveArrival,
-  travel: TravelEstimatesFile | null,
+  entry: LiveEntry,
+  idx: number,
   nowMinutes: number,
-): BoardRow | null {
-  if (arr.state === "origin-wait" && arr.originDeparture) {
-    const dep = parseHm(padHm(arr.originDeparture));
-    if (dep === null) return null;
-    // origin-wait 표시 시각: 기점 노선은 UNIST 출발 예정, 513(경유)은 출발 예정 + 소요 추정
-    const travelMin = route.kind === "through" ? (travel?.estimates[route.routeId]?.minutes ?? 0) : 0;
-    const displayMin = dep + travelMin;
+): BoardRow {
+  const arr = entry.arr;
+  const base = {
+    routeId: route.routeId,
+    brtNo: route.brtNo,
+    dirKey: route.dirKey,
+    boardKo: route.boardKo,
+    boardEn: route.boardEn,
+    timeText: formatHm(entry.displayMin),
+    deltaMin: entry.displayMin - nowMinutes,
+    source: "live" as const,
+    routeKind: route.kind,
+    order: route.order,
+    viaKo: route.viaKo,
+    viaEn: route.viaEn,
+  };
+  if (arr.state === "approaching") {
     return {
-      key: `lv-${route.routeId}-${arr.originDeparture}`,
-      routeId: route.routeId,
-      brtNo: route.brtNo,
-      dirKey: route.dirKey,
-      boardKo: route.boardKo,
-      boardEn: route.boardEn,
-      timeText: formatHm(displayMin),
-      deltaMin: displayMin - nowMinutes,
-      status: "origin-wait",
-      positionKo: arr.positionKo ?? route.originKo,
-      source: "live",
-      viaKo: route.viaKo,
-      viaEn: route.viaEn,
-    };
-  }
-  if (arr.state === "approaching" && typeof arr.remainSec === "number") {
-    const waitMin = Math.max(0, Math.round(arr.remainSec / 60));
-    return {
-      key: `lv-${route.routeId}-${arr.remainStops ?? "?"}-${arr.remainSec}`,
-      routeId: route.routeId,
-      brtNo: route.brtNo,
-      dirKey: route.dirKey,
-      boardKo: route.boardKo,
-      boardEn: route.boardEn,
-      timeText: formatHm(nowMinutes + waitMin),
-      deltaMin: waitMin,
+      key: `lv-${route.routeId}-${idx}-${arr.remainStops ?? "?"}-${arr.remainSec}`,
+      ...base,
       status: "approaching",
       positionKo: arr.positionKo ?? null,
-      source: "live",
-      viaKo: route.viaKo,
-      viaEn: route.viaEn,
     };
   }
-  return null;
+  return {
+    key: `lv-${route.routeId}-${idx}-${arr.originDeparture}`,
+    ...base,
+    status: "origin-wait",
+    positionKo: arr.positionKo ?? route.originKo,
+  };
 }
 
 /** "HHMM" 문자열("1435")을 "14:35"로 정규화 */

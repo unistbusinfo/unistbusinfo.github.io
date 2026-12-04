@@ -96,5 +96,7 @@ export type LiveArrival = {
 
 export type LiveFile = {
   fetchedAt: string;
+  /** 수집 경로 — "its": 울산 ITS 직접 / "tago": ITS 차단 시 공공데이터포털 폴백 (003) */
+  source?: "its" | "tago";
   arrivals: Record<string, LiveArrival[]>;
 };

@@ -5,16 +5,19 @@ import { useLive, useStaticData } from "../hooks/useBusData";
 import { buildBoardRows, type BoardRow } from "../lib/board";
 import { dayType, DAY_TYPE_LABELS } from "../lib/dywk";
 import { FreshnessBadge } from "../components/FreshnessBadge";
+import { LiveNotice } from "../components/LiveNotice";
+import { SourceBadge } from "../components/SourceBadge";
+import { rowDetail } from "../components/rowDetail";
 import { ROUTE_ORDER } from "../routeOrder";
 
 const DEPARTURES_PER_CARD = 3;
 
-/** 노선별 출발 시간 `/routes` — 노선·방면별 다음 출발 (REQ-UNIST-1, 002 C3·C7) */
+/** 노선별 출발 시간 `/routes` — 노선·방면별 다음 출발 (REQ-UNIST-2, 002 C3·C7) */
 export function RoutesPage() {
   const { t, lang } = useI18n();
-  const { date, minutes } = useClock();
+  const { date, minutes, now } = useClock();
   const { routes, timetables, travel, holidays } = useStaticData(ROUTE_ORDER);
-  const { live, fresh, ageMin } = useLive();
+  const { live, fresh, ageMin, error } = useLive();
 
   const day = dayType(date, holidays ?? []);
 
@@ -28,8 +31,9 @@ export function RoutesPage() {
       liveFresh: fresh,
       dayType: day,
       nowMinutes: minutes,
+      nowMs: now.getTime(),
     });
-  }, [routes, timetables, travel, live, fresh, day, minutes]);
+  }, [routes, timetables, travel, live, fresh, day, minutes, now]);
 
   // 방면(RouteInfo 1건)별 카드 — 513은 삼남·덕하가 각각 표시된다 (002 C7)
   const cards = useMemo(() => {
@@ -45,9 +49,11 @@ export function RoutesPage() {
         <h1 className="text-2xl font-bold">{t("routes.title")}</h1>
         <span className="text-sm text-muted-foreground">{DAY_TYPE_LABELS[day][lang]}</span>
         <span className="ml-auto">
-          <FreshnessBadge fresh={fresh} ageMin={ageMin} updatedAtText={live?.fetchedAt} />
+          <FreshnessBadge fresh={fresh} ageMin={ageMin} updatedAtText={live?.fetchedAt} source={live?.source} />
         </span>
       </div>
+
+      <LiveNotice live={live} fresh={fresh} error={error} />
 
       {cards.length === 0 ? (
         <p className="mt-6 text-muted-foreground">
@@ -69,7 +75,7 @@ export function RoutesPage() {
               ) : (
                 <ol className="mt-1 space-y-1">
                   {departures.map((row) => (
-                    <DepartureLine key={row.key} row={row} lang={lang} now={minutes} />
+                    <DepartureLine key={row.key} row={row} lang={lang} />
                   ))}
                 </ol>
               )}
@@ -81,24 +87,14 @@ export function RoutesPage() {
   );
 }
 
-function DepartureLine({ row, lang, now: _now }: { row: BoardRow; lang: "ko" | "en"; now: number }) {
+/** 카드 출발 1행 — 시각 + 출처 배지 + 상세 문구 (004 REQ-UNIST-2) */
+function DepartureLine({ row, lang }: { row: BoardRow; lang: "ko" | "en" }) {
   const { t } = useI18n();
-  const sourceBadge = row.source === "live" ? ` · ${t("common.live")}` : "";
-  const detail =
-    row.status === "approaching"
-      ? `${row.positionKo ?? ""} · ${t("board.minutes.later", { n: row.deltaMin })}`
-      : row.status === "origin-wait"
-        ? `${row.positionKo ?? ""} · ${t("board.status.origin-wait")}`
-        : lang === "ko"
-          ? `${row.positionKo ?? ""} 출발`
-          : `from ${row.positionKo ?? ""}`;
   return (
-    <li className="flex items-baseline gap-2 text-sm">
+    <li className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5 text-sm">
       <span className="font-mono text-lg font-bold tabular-nums">{row.timeText}</span>
-      <span className="text-xs text-muted-foreground">
-        {detail}
-        {sourceBadge}
-      </span>
+      <SourceBadge source={row.source} />
+      <span className="text-xs text-muted-foreground">{rowDetail(row, lang, t)}</span>
     </li>
   );
 }

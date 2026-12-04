@@ -5,16 +5,19 @@ import { useLive, useStaticData } from "../hooks/useBusData";
 import { buildBoardRows, type BoardRow } from "../lib/board";
 import { dayType, DAY_TYPE_LABELS } from "../lib/dywk";
 import { FreshnessBadge } from "../components/FreshnessBadge";
-import { AlertTriangle, ChevronsDown, ChevronsUp } from "lucide-react";
+import { LiveNotice } from "../components/LiveNotice";
+import { SourceBadge } from "../components/SourceBadge";
+import { rowDetail } from "../components/rowDetail";
+import { ChevronsDown, ChevronsUp } from "lucide-react";
 import { ROUTE_ORDER } from "../routeOrder";
 
 /** 게시판 기본 표시 행 수 — 전체보기 버튼으로 확장 (002 C4) */
 const VISIBLE_ROWS = 10;
 
-/** 출발 안내 `/` — 다음 출발 목록 (라이브·시간표 병합, REQ-BOARD-1~4) */
+/** 출발 안내 `/` — 다음 출발 목록 (라이브·시간표 병합, REQ-BOARD-5~8) */
 export function BoardPage() {
   const { t, lang } = useI18n();
-  const { date, minutes } = useClock();
+  const { date, minutes, now } = useClock();
   const { routes, timetables, travel, holidays } = useStaticData(ROUTE_ORDER);
   const { live, fresh, ageMin, error } = useLive();
   const [showAll, setShowAll] = useState(false);
@@ -31,18 +34,12 @@ export function BoardPage() {
       liveFresh: fresh,
       dayType: day,
       nowMinutes: minutes,
+      nowMs: now.getTime(),
     });
-  }, [routes, timetables, travel, live, fresh, day, minutes]);
+  }, [routes, timetables, travel, live, fresh, day, minutes, now]);
 
   const visibleRows = showAll ? rows : rows.slice(0, VISIBLE_ROWS);
   const hiddenCount = rows.length - visibleRows.length;
-  const bannerText = fresh
-    ? null
-    : error
-      ? t("common.live.error")
-      : live
-        ? t("common.live.stale")
-        : t("board.loading");
 
   return (
     <main className="w-full mx-auto max-w-5xl px-4 py-6">
@@ -50,16 +47,11 @@ export function BoardPage() {
         <h1 className="text-2xl font-bold">{t("board.title")}</h1>
         <span className="text-sm text-muted-foreground">{DAY_TYPE_LABELS[day][lang]}</span>
         <span className="ml-auto">
-          <FreshnessBadge fresh={fresh} ageMin={ageMin} updatedAtText={live?.fetchedAt} />
+          <FreshnessBadge fresh={fresh} ageMin={ageMin} updatedAtText={live?.fetchedAt} source={live?.source} />
         </span>
       </div>
 
-      {bannerText && (
-        <p className="mt-3 flex items-center gap-2 rounded-md bg-muted px-3 py-2 text-sm text-muted-foreground">
-          <AlertTriangle size={16} aria-hidden />
-          {bannerText}
-        </p>
-      )}
+      <LiveNotice live={live} fresh={fresh} error={error} />
 
       {rows.length === 0 ? (
         <p className="mt-6 text-muted-foreground">
@@ -87,18 +79,6 @@ export function BoardPage() {
   );
 }
 
-function rowDetail(row: BoardRow, lang: "ko" | "en"): string {
-  if (row.status === "approaching") {
-    return lang === "ko"
-      ? `${row.positionKo ?? ""} · ${row.deltaMin}분 후 도착`
-      : `${row.positionKo ?? ""} · arriving in ${row.deltaMin} min`;
-  }
-  if (row.status === "origin-wait") {
-    return lang === "ko" ? `${row.positionKo ?? ""} 출발 예정` : `departing ${row.positionKo ?? ""}`;
-  }
-  return lang === "ko" ? `${row.positionKo ?? ""} 출발` : `from ${row.positionKo ?? ""}`;
-}
-
 function BoardTable({ rows }: { rows: BoardRow[] }) {
   const { t, lang } = useI18n();
   return (
@@ -120,11 +100,14 @@ function BoardTable({ rows }: { rows: BoardRow[] }) {
               key={row.key}
               className={`border-t border-border ${i % 2 === 0 ? "bg-card" : ""}`}
             >
-              <td className="px-2 md:px-3 py-2 font-mono text-base font-bold tabular-nums">
-                {row.timeText}
-                <span className="ml-1 text-xs font-normal text-muted-foreground">
-                  {row.deltaMin > 0 ? t("board.min.left", { n: row.deltaMin }) : ""}
-                </span>
+              <td className="px-2 md:px-3 py-2">
+                <div className="flex flex-wrap items-baseline gap-x-1.5 gap-y-0.5">
+                  <span className="font-mono text-base font-bold tabular-nums">{row.timeText}</span>
+                  <span className="text-xs font-normal text-muted-foreground">
+                    {row.deltaMin > 0 ? t("board.min.left", { n: row.deltaMin }) : ""}
+                  </span>
+                  <SourceBadge source={row.source} />
+                </div>
               </td>
               <td className="px-2 md:px-3 py-2">
                 <span className={`route-${row.brtNo} text-lg font-bold`}>{row.brtNo}</span>
@@ -137,10 +120,7 @@ function BoardTable({ rows }: { rows: BoardRow[] }) {
                 </details>
               </td>
               <td className="hidden md:table-cell px-3 py-2 text-muted-foreground">
-                {rowDetail(row, lang)}
-                <span className="ml-1 text-xs">
-                  {row.source === "live" ? `· ${t("common.live")}` : `· ${t("common.timetable.based")}`}
-                </span>
+                {rowDetail(row, lang, t)}
               </td>
             </tr>
           ))}
