@@ -125,9 +125,9 @@ export const MAP_STATIONS: MapStation[] = [
     rail: "동해선", note: "동해선 덕하역과 가깝습니다.",
   },
   {
-    id: "guyoung", label: "구영", lines: ["753", "713", "1115"],
+    id: "guyoung", label: "구영", lines: ["753", "713", "1115", "743"],
     marker: { kind: "box", x1: 632, y1: 121.5, x2: 632, y2: 134.5 },
-    note: "713·753·1115: 선바위교–우미린–범서파출소–대리 길.",
+    note: "구영리 내 분기 — 713·753·1115: 선바위교–우미린–범서파출소–대리 길 · 513·743(10/3~): 현대2차–우미린2차–범서중학교–대리 길.",
   },
   { id: "sinbok", label: "신복교차로", lines: ["753", "743"], marker: { kind: "box", x1: 809.2, y1: 360, x2: 802.8, y2: 360 } },
   { id: "ulsanuniv", label: "울산대학교", lines: ["753", "743"], marker: { kind: "box", x1: 806, y1: 418, x2: 806, y2: 418 } },
