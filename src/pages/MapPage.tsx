@@ -23,12 +23,6 @@ export function MapPage() {
         <h1 className="text-2xl font-bold">{t("map.title")}</h1>
         <span className="text-xs text-muted-foreground">Bus Route Map</span>
       </div>
-      <p className="mt-2 text-sm text-muted-foreground">{t("map.note")}</p>
-
-      {/* 2026-10-03 노선 개편 반영 (006 조사 근거 — 울산버스 공지) */}
-      <p className="mt-3 rounded-md bg-muted px-3 py-2 text-sm text-muted-foreground">
-        {t("map.change.notice")}
-      </p>
 
       <div className="mt-4 flex flex-wrap items-center gap-2">
         <div

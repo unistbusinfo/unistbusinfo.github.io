@@ -4,7 +4,7 @@
 
 - [x] 1.1 `rowDetail` — 잔여 0분 → "도착"/"arriving" (REQ-BOARD-10)
 - [x] 1.2 `ViaChain` 컴포넌트 — viaKo/viaEn ` - ` 분리·칩+셰브론 체인 (REQ-BOARD-9)
-- [x] 1.3 BoardPage — `<details>` 드롭다운 제거, 경유 독립 셀(md+)·헤더 "경유" 추가
+- [x] 1.3 BoardPage — 행선 셀 셰브론 토글 아코디언 → 열면 경유 확장 행(colSpan 4), 데스크톱 4열 유지 (사용자 명확화 반영)
 - [x] 1.4 i18n — `board.col.via`
 - [x] 1.5 743/1115 변경 반영 확인 — routes.json이 이미 최신(범서중학교·아산로), 데이터 무수정 (proposal 표 기록)
 - [x] 1.6 테스트·빌드·배포·실사이트 확인

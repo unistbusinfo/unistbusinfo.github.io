@@ -30,6 +30,7 @@ const STRINGS = {
     "board.col.route": "노선",
     "board.col.destination": "행선",
     "board.col.via": "경유",
+    "board.via.toggle": "행선 및 경유",
     "board.col.position": "현재 위치",
     "board.empty": "예정된 출발이 없습니다.",
     "board.loading": "불러오는 중…",
@@ -56,10 +57,6 @@ const STRINGS = {
     "card.next.departures": "다음 출발",
     "card.no.departure": "오늘 남은 출발 없음",
     "map.title": "버스 노선도",
-    "map.note":
-      "실제 위치를 참고해 그린 개략 노선도입니다(거리는 정확하지 않음). 노선 번호를 누르면 그 노선만 보이고, 정류장을 누르면 정보가 표시됩니다. 검은 점선은 철도(KTX 경부고속선·동해선)입니다.",
-    "map.change.notice":
-      "2026-10-03 개편 반영: 743은 구영리에서 513과 같은 안쪽 길(현대2차–우미린2차–범서중학교–대리)로 운행합니다. 1115는 현대자동차 정류장(명촌정문~성원상떼빌)에 서지 않고 아산로(태화강변)로 운행하며, 태화강역(1번 정류소) 대신 태화강역광장에 섭니다.",
     "map.view.map": "지도로 보기",
     "map.view.list": "목록으로 보기",
     "map.filter.all": "전체",
@@ -81,6 +78,7 @@ const STRINGS = {
     "board.col.route": "Route",
     "board.col.destination": "Destination",
     "board.col.via": "Via",
+    "board.via.toggle": "Destination & via",
     "board.col.position": "Current position",
     "board.empty": "No upcoming departures.",
     "board.loading": "Loading…",
@@ -108,10 +106,6 @@ const STRINGS = {
     "card.next.departures": "Next departures",
     "card.no.departure": "No more departures today",
     "map.title": "Bus Route Map",
-    "map.note":
-      "A schematic route map drawn with reference to real geography (distances are not to scale). Tap a route number to highlight it, tap a stop for details. Black dashed lines are railways (KTX Gyeongbu HSR · Donghae Line).",
-    "map.change.notice":
-      "Reflecting the 2026-10-03 reorganization: route 743 now runs the inner Guyeong-ri path like 513 (Hyundai 2nd–Woomirin 2nd–Beomseo Middle School–Daeri). Route 1115 skips the Hyundai stops (Myeongchon gate~Seongwon Sville) and runs via Asan-ro along the Taehwa river, stopping at Taehwagang Station Plaza instead of the station stop.",
     "map.view.map": "Map view",
     "map.view.list": "List view",
     "map.filter.all": "All",
