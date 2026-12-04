@@ -44,7 +44,7 @@
 - Split-flap 뷰·서울남산체 제거, 계승 관계 표기(Bus HeXA/안윤표 → 황현규), 탭 명칭
   (출발 안내/노선별 출발), 게시판 최대 10행+전체보기, "정적 예상" 문구 제거,
   `/unist` → `/routes`, 노선별·방면별 카드 분리
-- 라이브 크롤러를 `unist-bus-513-crawler` 리포로 분리, **운행시간 외(첫차 전) 크롤 스킵**,
+- 라이브 크롤러를 `unist-bus-crawler` 리포로 분리, **운행시간 외(첫차 전) 크롤 스킵**,
   crawler 리포 live 브랜치는 **일반 커밋 누적 허용** (force-push 요구 완화 — D1의 커밋 비누적
   제약은 crawler 분리로 실질 폐기, 헌법 제2조 3항 개정)
 - HOLIDAY_API_KEY: ego-browser 발급 시도 + Terraform으로 secret 셋업 (`terraform/`)
@@ -63,3 +63,22 @@
 | 정류장 도착 API는 서비스ID 기준, 기점(40233)도 4노선 출발예정 반환 | 기점 노선도 라이브 구성 가능 |
 | ITS 간헐적 빈 응답/30초 지연 | 재시도·긴 타임아웃 의무화 (제2조 5항) |
 | 구 앱 시간표 데이터가 ITS 현재값과 불일치 | ITS를 권위 소스로 재수집 (제3조 1항) |
+
+## D8 — 003 변경: TAGO 폴백·Cloud Scheduler·리포 개명 (2026-12-04)
+
+- **TAGO 폴백**: ITS가 러너(Azure) 접속을 시간대별로 차단하는 실측(05:12~08:44 연속
+  실패)에 따라, ITS 실패 시 공공데이터포털 TAGO 버스도착정보·버스위치 API로 폴백
+  수집한다. 단, **TAGO 도착예정은 울산이 전면 0건 미지원**임이 실측되어 폴백 결과는
+  513 위치 기반에 한정되며, 기점대기(bopStat) 정보는 TAGO에 없다.
+- **Cloud Scheduler 전환**: GitHub schedule이 신규 리포에서 60분 이상 0발화(문법
+  무관 실측) → GCP Cloud Scheduler(서울 리전, */5)가 repository_dispatch(crawl)를
+  발행하는 방식으로 전환. 잡 1개 = 무료 티어 내($0), GitHub Actions는 public 무제한
+  무료. crawler terraform에 google provider로 codify.
+- **서빙 전환**: raw.githubusercontent는 브랜치 404을 캐시해 HIT하는 실측 → crawler
+  리포 Pages(`unistbusinfo.github.io/unist-bus-crawler/live/latest.json`)로 서빙.
+  클라이언트 same-origin 도메인이라 CORS 무관.
+- **리포 개명**: `unist-bus-crawler` → `unist-bus-crawler` (513 외 기점 노선도
+  수집하므로). GitHub 리다이렉트가 남지만 클라이언트·terraform·문서는 즉시 새 이름
+  사용.
+- **정리**: current 리포 terraform의 TAGO 시크릿 관리를 crawler 리포 terraform으로
+  이관 (state rm으로 시크릿 생존). schedule 크론 트리거 제거.

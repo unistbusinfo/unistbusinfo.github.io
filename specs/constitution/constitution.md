@@ -23,9 +23,12 @@
 2. 외부 데이터 획득은 GitHub Actions(서버 사이드)만 수행한다. 울산 ITS 웹 API는
    CORS 정책(중복 `Access-Control-Allow-Origin`)으로 브라우저에서 직접 호출할 수 없다.
    브라우저는 오직 GitHub Pages/raw.githubusercontent.com이 제공하는 정적 JSON만 읽는다.
-3. 라이브 데이터는 별도 크롤러 리포(`unistbusinfo/unist-bus-513-crawler`)의 `live`
-   브랜치에 일반 커밋으로 기록한다 (스냅샷 감사 로그 역할). 수집 실패 시 push를 생략해
-   직전 스냅샷을 유지한다. main 리포는 라이브 브랜치를 갖지 않는다.
+3. 라이브 데이터는 별도 크롤러 리포(`unistbusinfo/unist-bus-crawler`)의 main 브랜치
+   `live/latest.json`에 커밋으로 기록되며(스냅샷 감사 로그), crawler 리포의 GitHub
+   Pages로 서빙된다. raw.githubusercontent 직접 참조는 금지한다 — 브랜치 경로 404이
+   CDN에 캐시되는 실측이 있다(003). 수집 실패 시 커밋을 생략해 직전 스냅샷을 유지한다.
+   크롤 트리거는 GCP Cloud Scheduler의 repository_dispatch다 — GitHub schedule은
+   신규 리포에서 등록 지연·드롭되는 실측이 있다(003).
 4. 정적 데이터(시간표·노선·정류장·공휴일)는 main 브랜치 `public/data/`에서 관리하고,
    갱신은 Actions가 검증 후 커밋하며 변경 감지 시에만 커밋한다.
 5. ITS API 호출은 재시도(3회 이상)·긴 타임아웃(30초 이상)·직전 성공값 보존을 의무화한다.
@@ -33,7 +36,10 @@
 
 ## 제3조 데이터
 
-1. 권위 소스는 울산 ITS(`www.its.ulsan.kr`) 웹 API다. 저장소에 커밋된 시간표·노선
+1. 권위 소스는 울산 ITS(`www.its.ulsan.kr`) 웹 API다 — 실시간 도착예측의 유일한
+   소스이기도 하다(공공데이터포털 TAGO 도착예정은 울산 0건 미지원 실측). 러너에서
+   ITS 접속이 시간대별로 차단될 때는 공공데이터포털(TAGO) 버스위치·도착정보로
+   폴백 수집하며, 그때 결과에 `source` 필드를 표기한다. 저장소에 커밋된 시간표·노선
    데이터는 ITS 응답의 스냅샷이며, 수동 편집으로 덮어쓰지 않는다.
    (예외: `travel-estimates.json`·`holidays.json` 수동 보정 허용 — 출처 주석 필수)
 2. 라이브 데이터의 신선도는 본문의 `fetchedAt`으로 판정한다(HTTP 캐시 헤더 무시).

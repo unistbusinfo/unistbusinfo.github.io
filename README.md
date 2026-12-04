@@ -18,12 +18,12 @@
 
 ```
 브라우저(React SPA) ── Pages 정적 JSON(시간표) 즉시 렌더
-        └── raw.githubusercontent.com/unist-bus-513-crawler/live/live.json 30초 폴링
+        └── crawler 리포 Pages /live/latest.json 30초 폴링
             (5분 수집 주기, 운행시간 외 스킵, 배지 표시)
 
 리포 구성:
   unistbusinfo.github.io   이 리포 — 앱 + 정적 데이터 + 시간표 크롤 워크플로우
-  unist-bus-513-crawler    라이브 크롤러 — 5분 주기 도착예측 수집 → live.json 커밋
+  unist-bus-crawler    라이브 크롤러 — 5분 주기 도착예측 수집 → live.json 커밋
 
 이 리포의 Actions:
   deploy.yml        push(main) → 빌드 → Pages 배포
@@ -49,7 +49,7 @@ pnpm crawl:static   # public/data/*.json 갱신 (ITS 크롤)
 
 ## 운영 노트
 
-- 라이브 크롤링은 [unist-bus-513-crawler](https://github.com/unistbusinfo/unist-bus-513-crawler)가
+- 라이브 크롤링은 [unist-bus-crawler](https://github.com/unistbusinfo/unist-bus-crawler)가
   담당한다 — 매 5분 ITS 도착예측을 수집해 그 리포의 `live` 브랜치에 커밋한다.
   운행시간(첫차 05:00 전 30분 ~ 자정) 외에는 크롤을 스킵한다.
 - 저장소는 **public을 유지**해야 한다 — Pages·Actions 무료 운영의 전제 (헌법 제1조 2항).
