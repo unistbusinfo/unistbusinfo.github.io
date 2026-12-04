@@ -64,6 +64,7 @@ export function Header() {
           [
             { to: "/", label: t("nav.board") },
             { to: "/routes", label: t("nav.routes") },
+            { to: "/map", label: t("nav.map") },
           ] as const
         ).map((item) => (
           <NavLink

@@ -113,3 +113,27 @@ body {
 .dark .route-743 { color: #90caf9; }
 .dark .route-753 { color: #ce93d8; }
 .dark .route-1115 { color: #ffcc80; }
+
+/* ── 노선도 (007) — 구앱 bus.hexa.pro/info 노선도 이식, 라이트/다크 CSS 변수 대응 ── */
+.route-svg { display: block; width: 100%; height: auto; }
+.route-svg text { font-family: var(--font-sans); }
+.route-svg .route-water { fill: #9ec7e8; opacity: 0.30; }
+.dark .route-svg .route-water { fill: #3c5a78; opacity: 0.45; }
+.route-svg .route-river { fill: none; stroke: #9ec7e8; stroke-width: 6; opacity: 0.55; }
+.dark .route-svg .route-river { stroke: #3c5a78; }
+.route-svg .route-water-label { fill: var(--muted-foreground); font-size: 17px; }
+.route-svg .route-rail-base { stroke: var(--foreground); stroke-width: 3; opacity: 0.8; }
+.route-svg .route-rail-dash { stroke: var(--background); stroke-width: 1.6; stroke-dasharray: 7 7; }
+.route-svg .route-rail-label { fill: var(--muted-foreground); font-size: 17px; }
+.route-svg .route-label { fill: var(--foreground); font-size: 17px; font-weight: 600; }
+.route-svg .route-stop { fill: var(--background); stroke-width: 3.5; }
+.route-svg .route-box { stroke: var(--background); }
+.route-svg .route-box-fill { stroke: var(--accent); }
+.route-svg .route-rail-ring { stroke: var(--muted-foreground); opacity: 0.5; }
+.route-svg .route-rail-ring-c { fill: none; stroke: var(--muted-foreground); stroke-width: 2.5; opacity: 0.7; }
+.route-svg .route-pill-text { fill: #fff; font-size: 15px; font-weight: 700; }
+.route-svg .route-pill-btn, .route-svg .route-station { cursor: pointer; outline: none; }
+.route-svg .route-pill-btn:focus-visible .route-pill,
+.route-svg .route-station:focus-visible { stroke: var(--ring); }
+.route-svg .route-line { transition: opacity 0.15s; }
+.route-svg .route-credit { fill: var(--muted-foreground); font-size: 15px; }

@@ -17,13 +17,16 @@ export function rowDetail(row: BoardRow, lang: Lang, t: Translate): string {
   if (row.status === "approaching") {
     const wait = Math.max(0, row.deltaMin);
     // TAGO 폴백 행은 차량 위치 정보가 없다 — 위치 없이 남은 시간만 표시
-    return lang === "ko"
-      ? position
-        ? `${position} · ${wait}분 후 도착`
-        : `${wait}분 후 도착`
-      : position
-        ? `${position} · arriving in ${wait} min`
-        : `arriving in ${wait} min`;
+    // 잔여 0분은 "도착"으로 표기 (006 REQ-BOARD-10)
+    const timeText =
+      wait === 0
+        ? lang === "ko"
+          ? "도착"
+          : "arriving"
+        : lang === "ko"
+          ? `${wait}분 후 도착`
+          : `arriving in ${wait} min`;
+    return position ? `${position} · ${timeText}` : timeText;
   }
   if (row.status === "origin-wait") {
     const text = lang === "ko" ? `${position} 출발 예정` : `departing ${position}`;

@@ -7,6 +7,7 @@ import { dayType, DAY_TYPE_LABELS } from "../lib/dywk";
 import { FreshnessBadge } from "../components/FreshnessBadge";
 import { LiveNotice } from "../components/LiveNotice";
 import { SourceBadge } from "../components/SourceBadge";
+import { ViaChain } from "../components/ViaChain";
 import { rowDetail } from "../components/rowDetail";
 import { ChevronsDown, ChevronsUp } from "lucide-react";
 import { ROUTE_ORDER } from "../routeOrder";
@@ -91,6 +92,7 @@ function BoardTable({ rows }: { rows: BoardRow[] }) {
             <th scope="col" className="px-2 md:px-3 py-2 text-left font-semibold">{t("board.col.time")}</th>
             <th scope="col" className="px-2 md:px-3 py-2 text-left font-semibold">{t("board.col.route")}</th>
             <th scope="col" className="px-2 md:px-3 py-2 text-left font-semibold">{t("board.col.destination")}</th>
+            <th scope="col" className="hidden md:table-cell px-3 py-2 text-left font-semibold">{t("board.col.via")}</th>
             <th scope="col" className="hidden md:table-cell px-3 py-2 text-left font-semibold">{t("board.col.position")}</th>
           </tr>
         </thead>
@@ -114,10 +116,9 @@ function BoardTable({ rows }: { rows: BoardRow[] }) {
               </td>
               <td className="px-2 md:px-3 py-2">
                 <div>{lang === "ko" ? row.boardKo : row.boardEn}</div>
-                <details className="hidden md:block text-xs text-muted-foreground">
-                  <summary className="cursor-pointer select-none">{lang === "ko" ? "행선 및 경유" : "via"}</summary>
-                  {lang === "ko" ? row.viaKo : row.viaEn}
-                </details>
+              </td>
+              <td className="hidden md:table-cell px-3 py-2 align-top">
+                <ViaChain via={lang === "ko" ? row.viaKo : row.viaEn} />
               </td>
               <td className="hidden md:table-cell px-3 py-2 text-muted-foreground">
                 {rowDetail(row, lang, t)}
