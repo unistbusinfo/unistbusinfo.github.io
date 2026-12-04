@@ -21,15 +21,14 @@ export function Header() {
           </span>
         </NavLink>
 
-        <span
-          className="ml-auto font-mono text-xl tabular-nums tracking-wider"
-          aria-label="KST clock"
-        >
-          {clock}
-          <span className="ml-1 text-xs opacity-70">KST</span>
-        </span>
+        {/* 우측 클러스터 — 시계·언어·테마가 한 덩어리로 개행한다. 항목을 따로 두면
+            좁은 폭의 EN에서 토글만 왼쪽 줄에 남아 KO/EN 헤더 구조가 달라진다 (008 D1) */}
+        <div className="ml-auto flex items-center gap-2">
+          <span className="font-mono text-xl tabular-nums tracking-wider" aria-label="KST clock">
+            {clock}
+            <span className="ml-1 text-xs opacity-70">KST</span>
+          </span>
 
-        <div className="flex items-center gap-2">
           <div
             className="flex overflow-hidden rounded-md border border-white/30 text-sm"
             role="group"
@@ -58,7 +57,7 @@ export function Header() {
         </div>
       </div>
 
-      {/* 탭 네비 — 2페이지 스코프 (002 C3) */}
+      {/* 탭 네비 — 3페이지 스코프 (002 C3·007 D1). nowrap+축소 패딩으로 KO/EN 모두 1줄 유지 (008 D2) */}
       <nav className="mx-auto flex max-w-5xl gap-1 px-4">
         {(
           [
@@ -72,7 +71,7 @@ export function Header() {
             to={item.to}
             end
             className={({ isActive }) =>
-              `rounded-t-md px-4 py-2 text-sm font-semibold no-underline ${
+              `rounded-t-md px-3 py-2 text-sm font-semibold no-underline whitespace-nowrap sm:px-4 ${
                 isActive
                   ? "bg-background text-foreground"
                   : "text-primary-foreground/80 hover:bg-white/10"

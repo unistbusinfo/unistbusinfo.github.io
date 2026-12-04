@@ -20,8 +20,9 @@ export function MapPage() {
   return (
     <main className="w-full mx-auto max-w-5xl px-4 py-6">
       <div className="flex flex-wrap items-baseline gap-x-3">
-        <h1 className="text-2xl font-bold">{t("map.title")}</h1>
-        <span className="text-xs text-muted-foreground">Bus Route Map</span>
+        <h1 className="text-xl font-bold sm:text-2xl">{t("map.title")}</h1>
+        {/* 영문 제목 접미사 — EN에서는 제목과 같은 문구가 중복되므로 KO에만 표시 (008 D5) */}
+        {lang === "ko" && <span className="text-xs text-muted-foreground">Bus Route Map</span>}
       </div>
 
       <div className="mt-4 flex flex-wrap items-center gap-2">

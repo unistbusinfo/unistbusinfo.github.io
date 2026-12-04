@@ -45,8 +45,8 @@ export function RoutesPage() {
 
   return (
     <main className="w-full mx-auto max-w-5xl px-4 py-6">
-      <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-        <h1 className="text-2xl font-bold">{t("routes.title")}</h1>
+      <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
+        <h1 className="text-xl font-bold sm:text-2xl">{t("routes.title")}</h1>
         <span className="text-sm text-muted-foreground">{DAY_TYPE_LABELS[day][lang]}</span>
         <span className="ml-auto">
           <FreshnessBadge fresh={fresh} ageMin={ageMin} updatedAtText={live?.fetchedAt} />

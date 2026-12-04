@@ -11,7 +11,11 @@ export function Footer() {
           <a className="underline" href="https://github.com/Raon1123" target="_blank" rel="noreferrer">
             안윤표
           </a>
-          님이 관리하던{" "}
+          님을 포함한 여러{" "}
+          <a className="underline" href="https://www.instagram.com/hexa.unist" target="_blank" rel="noreferrer">
+            헥사
+          </a>{" "}
+          부원들이 관리하던{" "}
           <a className="underline" href="https://bus.hexa.pro" target="_blank" rel="noreferrer">
             Bus HeXA
           </a>
@@ -30,8 +34,12 @@ export function Footer() {
           (maintained by{" "}
           <a className="underline" href="https://github.com/Raon1123" target="_blank" rel="noreferrer">
             Ahn Yoon-pyo
-          </a>
-          ), now maintained by{" "}
+          </a>{" "}
+          and other{" "}
+          <a className="underline" href="https://www.instagram.com/hexa.unist" target="_blank" rel="noreferrer">
+            HeXA
+          </a>{" "}
+          members), now maintained by{" "}
           <a className="underline" href="https://github.com/01Joseph-Hwang10" target="_blank" rel="noreferrer">
             Hwang Hyeon-gyu
           </a>

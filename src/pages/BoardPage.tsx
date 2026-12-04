@@ -15,6 +15,16 @@ import { ROUTE_ORDER } from "../routeOrder";
 /** 게시판 기본 표시 행 수 — 전체보기 버튼으로 확장 (002 C4) */
 const VISIBLE_ROWS = 10;
 
+/** EN 게시판 행선 축약 — 괄호 한정어는 모바일 1줄 폭 예산(~130px)을 깨므로 게시판에서는
+ * 방면명만 표시하고, 노선번호로 방면 식별이 충분하며 전체 문구는 /routes 카드와
+ * title 속성이 담당한다 (008 D4). dirKey → 축약 문구 */
+const BOARD_DEST_EN: Record<string, string> = {
+  sammam: "to Samnam",
+  deokha: "to Deokha",
+  myeongchon: "to Myeongchon",
+  kkotbawi: "to Kkotbawi",
+};
+
 /** 출발 안내 `/` — 다음 출발 목록 (라이브·시간표 병합, REQ-BOARD-5~8) */
 export function BoardPage() {
   const { t, lang } = useI18n();
@@ -44,8 +54,8 @@ export function BoardPage() {
 
   return (
     <main className="w-full mx-auto max-w-5xl px-4 py-6">
-      <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-        <h1 className="text-2xl font-bold">{t("board.title")}</h1>
+      <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
+        <h1 className="text-xl font-bold sm:text-2xl">{t("board.title")}</h1>
         <span className="text-sm text-muted-foreground">{DAY_TYPE_LABELS[day][lang]}</span>
         <span className="ml-auto">
           <FreshnessBadge fresh={fresh} ageMin={ageMin} updatedAtText={live?.fetchedAt} />
@@ -99,9 +109,9 @@ function BoardTable({ rows }: { rows: BoardRow[] }) {
       <table className="w-full border-collapse text-sm">
         <thead>
           <tr className="bg-primary text-primary-foreground">
-            <th scope="col" className="px-2 md:px-3 py-2 text-left font-semibold">{t("board.col.time")}</th>
-            <th scope="col" className="px-2 md:px-3 py-2 text-left font-semibold">{t("board.col.route")}</th>
-            <th scope="col" className="px-2 md:px-3 py-2 text-left font-semibold">{t("board.col.destination")}</th>
+            <th scope="col" className="px-1.5 md:px-3 py-2 text-left font-semibold">{t("board.col.time")}</th>
+            <th scope="col" className="px-1.5 md:px-3 py-2 text-left font-semibold">{t("board.col.route")}</th>
+            <th scope="col" className="px-1.5 md:px-3 py-2 text-left font-semibold">{t("board.col.destination")}</th>
             <th scope="col" className="hidden md:table-cell px-3 py-2 text-left font-semibold">{t("board.col.position")}</th>
           </tr>
         </thead>
@@ -111,7 +121,7 @@ function BoardTable({ rows }: { rows: BoardRow[] }) {
             return (
               <Fragment key={row.key}>
                 <tr className={`border-t border-border ${i % 2 === 0 ? "bg-card" : ""}`}>
-                  <td className="px-2 md:px-3 py-2">
+                  <td className="px-1.5 md:px-3 py-2">
                     <div className="flex flex-wrap items-baseline gap-x-1.5 gap-y-0.5">
                       <span className="font-mono text-base font-bold tabular-nums">{row.timeText}</span>
                       <span className="text-xs font-normal text-muted-foreground">
@@ -120,12 +130,16 @@ function BoardTable({ rows }: { rows: BoardRow[] }) {
                       <SourceBadge source={row.source} />
                     </div>
                   </td>
-                  <td className="px-2 md:px-3 py-2">
+                  <td className="px-1.5 md:px-3 py-2">
                     <span className={`route-${row.brtNo} text-lg font-bold`}>{row.brtNo}</span>
                   </td>
-                  <td className="px-2 md:px-3 py-2">
+                  <td className="px-1.5 md:px-3 py-2">
                     <div className="flex items-center gap-1.5">
-                      <span>{lang === "ko" ? row.boardKo : row.boardEn}</span>
+                      {/* nowrap — 테이블 자동 배분이 이 열의 최소폭을 보장하게 해 390px 이하에서도
+                          EN 행선 1줄을 유지한다. 넘칠 때는 컨테이너 overflow-x-auto가 흡수 (008 D4) */}
+                      <span title={row.boardEn} className="whitespace-nowrap">
+                        {lang === "ko" ? row.boardKo : BOARD_DEST_EN[row.dirKey] ?? row.boardEn}
+                      </span>
                       <button
                         type="button"
                         onClick={() => toggle(row.key)}
