@@ -60,6 +60,11 @@ type DirSpec = {
   viaEn: string;
 };
 
+// bttDirection 관례 (2026-12-05 실측 확정): getBusTimeInfo는 brtId를 무시하고
+// (brtNo, bttDirection)으로 응답하며, bttDirection은 같은 brtNo 내 brtId 오름차순 기준이다
+// — "1" = 작은 brtId 방면, "2" = 큰 brtId 방면. 구 Bus HeXA 운영 크롤러
+// (old/bushexa/crawler/timetable_crawl.py _busno_directions)와 일치. registry의
+// updown 표기와 다른 노선(기점 4개)이 있어 이 기준으로 고정한다.
 const ROUTE_SPECS: { brtNo: string; dirs: DirSpec[] }[] = [
   {
     brtNo: "513",
@@ -85,7 +90,7 @@ const ROUTE_SPECS: { brtNo: string; dirs: DirSpec[] }[] = [
     brtNo: "713",
     dirs: [
       {
-        itsRouteId: 195000178, bttDirection: "1", dirKey: "myeongchon", kind: "origin",
+        itsRouteId: 195000178, bttDirection: "2", dirKey: "myeongchon", kind: "origin",
         originKo: "울산과학기술원(기점)", terminalKo: "명촌",
         boardKo: "명촌 (시내) 방면", boardEn: "to Myeongchon (Downtown)",
         timetableOriginKo: "울산과학기술원(기점)",
@@ -93,7 +98,7 @@ const ROUTE_SPECS: { brtNo: string; dirs: DirSpec[] }[] = [
         viaEn: "Cheonsang - Guyeong-ri - Gulhwa - Taehwaru - Seongnam - Samsan - Taehwagang Stn. - Myeongchon (terminus)",
       },
       {
-        itsRouteId: 195000177, bttDirection: "2", dirKey: "unist", kind: "origin",
+        itsRouteId: 195000177, bttDirection: "1", dirKey: "unist", kind: "origin",
         originKo: "명촌", terminalKo: "울산과학기술원(기점)",
         boardKo: "UNIST 방면", boardEn: "to UNIST",
         timetableOriginKo: "명촌",
@@ -106,7 +111,7 @@ const ROUTE_SPECS: { brtNo: string; dirs: DirSpec[] }[] = [
     brtNo: "743",
     dirs: [
       {
-        itsRouteId: 195000216, bttDirection: "1", dirKey: "myeongchon", kind: "origin",
+        itsRouteId: 195000216, bttDirection: "2", dirKey: "myeongchon", kind: "origin",
         originKo: "울산과학기술원(기점)", terminalKo: "명촌",
         boardKo: "명촌 (시내) 방면", boardEn: "to Myeongchon (Downtown)",
         timetableOriginKo: "울산과학기술원(기점)",
@@ -114,7 +119,7 @@ const ROUTE_SPECS: { brtNo: string; dirs: DirSpec[] }[] = [
         viaEn: "Cheonsang - Guyeong-ri - Gulhwa - Joongeun Hospital - Sinbok - Univ. of Ulsan - Court - Gongeoptop - Samsan - Taehwagang Stn. - Myeongchon (terminus)",
       },
       {
-        itsRouteId: 195000215, bttDirection: "2", dirKey: "unist", kind: "origin",
+        itsRouteId: 195000215, bttDirection: "1", dirKey: "unist", kind: "origin",
         originKo: "명촌", terminalKo: "울산과학기술원(기점)",
         boardKo: "UNIST 방면", boardEn: "to UNIST",
         timetableOriginKo: "명촌",
@@ -127,7 +132,7 @@ const ROUTE_SPECS: { brtNo: string; dirs: DirSpec[] }[] = [
     brtNo: "753",
     dirs: [
       {
-        itsRouteId: 195000222, bttDirection: "1", dirKey: "myeongchon", kind: "origin",
+        itsRouteId: 195000222, bttDirection: "2", dirKey: "myeongchon", kind: "origin",
         originKo: "울산과학기술원(기점)", terminalKo: "명촌",
         boardKo: "명촌 (시내) 방면", boardEn: "to Myeongchon (Downtown)",
         timetableOriginKo: "울산과학기술원(기점)",
@@ -135,7 +140,7 @@ const ROUTE_SPECS: { brtNo: string; dirs: DirSpec[] }[] = [
         viaEn: "Guyeong-ri - Gulhwa - Joongeun Hospital - Sinbok - Univ. of Ulsan - Sanhak Campus - Gongeoptop - Samsan - Taehwagang Stn. - Myeongchon (terminus)",
       },
       {
-        itsRouteId: 195000221, bttDirection: "2", dirKey: "unist", kind: "origin",
+        itsRouteId: 195000221, bttDirection: "1", dirKey: "unist", kind: "origin",
         originKo: "명촌", terminalKo: "울산과학기술원(기점)",
         boardKo: "UNIST 방면", boardEn: "to UNIST",
         timetableOriginKo: "명촌",
@@ -148,7 +153,7 @@ const ROUTE_SPECS: { brtNo: string; dirs: DirSpec[] }[] = [
     brtNo: "1115",
     dirs: [
       {
-        itsRouteId: 194000107, bttDirection: "1", dirKey: "kkotbawi", kind: "origin",
+        itsRouteId: 194000107, bttDirection: "2", dirKey: "kkotbawi", kind: "origin",
         originKo: "울산과학기술원(기점)", terminalKo: "꽃바위",
         boardKo: "꽃바위 (시내) 방면", boardEn: "to Kkotbawi (Downtown)",
         timetableOriginKo: "울산과학기술원(기점)",
@@ -156,7 +161,7 @@ const ROUTE_SPECS: { brtNo: string; dirs: DirSpec[] }[] = [
         viaEn: "Cheonsang - Guyeong-ri - Gulhwa - Taehwaru - City Hall - Samsan - Taehwagang Stn. - Myeongchon - Asan-ro - Nammok - Hyundai Heavy Ind. - Univ. Hospital - Ilsan Beach - Kkotbawi (terminus)",
       },
       {
-        itsRouteId: 194000106, bttDirection: "2", dirKey: "unist", kind: "origin",
+        itsRouteId: 194000106, bttDirection: "1", dirKey: "unist", kind: "origin",
         originKo: "꽃바위", terminalKo: "울산과학기술원(기점)",
         boardKo: "UNIST 방면", boardEn: "to UNIST",
         timetableOriginKo: "꽃바위",
