@@ -1,6 +1,6 @@
 {
   "name": "유니스트 버스 정보",
-  "short_name": "버스 정보",
+  "short_name": "유니스트 버스 정보",
   "description": "울산과학기술원(UNIST) 시내버스 513·713·743·753·1115 출발 정보",
   "start_url": "/",
   "display": "standalone",
