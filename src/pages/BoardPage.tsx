@@ -5,6 +5,7 @@ import { useLive, useStaticData } from "../hooks/useBusData";
 import { buildBoardRows, type BoardRow } from "../lib/board";
 import { dayType, DAY_TYPE_LABELS } from "../lib/dywk";
 import { FreshnessBadge } from "../components/FreshnessBadge";
+import { DepartedBadge } from "../components/DepartedBadge";
 import { LiveNotice } from "../components/LiveNotice";
 import { SourceBadge } from "../components/SourceBadge";
 import { ViaChain } from "../components/ViaChain";
@@ -127,6 +128,7 @@ function BoardTable({ rows }: { rows: BoardRow[] }) {
                       <span className="text-xs font-normal text-muted-foreground">
                         {row.deltaMin > 0 ? t("board.min.left", { n: row.deltaMin }) : ""}
                       </span>
+                      <DepartedBadge row={row} />
                       <SourceBadge source={row.source} />
                     </div>
                   </td>

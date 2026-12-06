@@ -7,6 +7,7 @@ import { dayType, DAY_TYPE_LABELS } from "../lib/dywk";
 import { FreshnessBadge } from "../components/FreshnessBadge";
 import { LiveNotice } from "../components/LiveNotice";
 import { SourceBadge } from "../components/SourceBadge";
+import { DepartedBadge } from "../components/DepartedBadge";
 import { rowDetail } from "../components/rowDetail";
 import { ROUTE_ORDER } from "../routeOrder";
 
@@ -94,6 +95,7 @@ function DepartureLine({ row, lang }: { row: BoardRow; lang: "ko" | "en" }) {
     <li className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5 text-sm">
       <span className="font-mono text-lg font-bold tabular-nums">{row.timeText}</span>
       <SourceBadge source={row.source} />
+      <DepartedBadge row={row} />
       <span className="text-xs text-muted-foreground">{rowDetail(row, lang, t)}</span>
     </li>
   );
