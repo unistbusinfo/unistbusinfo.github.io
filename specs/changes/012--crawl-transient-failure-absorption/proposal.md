@@ -1,7 +1,7 @@
 # 제안 — 크롤 일시 장애 소프트 실패 (외부 API 장애의 런 실패 승격 금지)
 - **변경 ID**: `012--crawl-transient-failure-absorption`
 - **상태**: ✅ 구현 완료 (2026-12-14) · 선행 변경: `005`(정류장 단위 결함 격리)
-- **구현 리포**: `unistbusinfo/unist-bus-crawler` (커밋 `f850734`, 후속 수정 `b36d3c5`)
+- **구현 리포**: `unistbusinfo/unist-bus-crawler` (커밋 `f850734`, 후속 수정 `b36d3c5`·`284153d`)
 - **계기**: 사용자 보고 — "GHA fails are flooding my email inbox. If the fail reason
   is trivial (e.g. API call failure due to API side unstableness), it must not raise
   as failure"
